@@ -1949,6 +1949,11 @@ class App:
                 "Procure o ícone verde na bandeja do sistema.")
             raise SystemExit(0)
         self.profile, self.settings = profile.load()
+        try:
+            if autostart.reconcile(self.settings):
+                profile.save(self.profile, self.settings)
+        except OSError as e:
+            log_crash("autostart", e)
         self.store = Store()
         self.hw_info = sysinfo.computer_info()
         self.disc = discovery.Discovery(
@@ -3832,6 +3837,7 @@ class App:
                 return
             s.font_size = font_px
             s.autostart = auto.get()
+            s.autostart_setup = True
             s.theme = v_theme.get() if v_theme.get() in ("Light", "Dark", "System") else "Light"
             try:
                 if s.autostart:

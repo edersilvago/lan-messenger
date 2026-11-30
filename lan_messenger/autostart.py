@@ -29,6 +29,28 @@ def enable(command: str | None = None, name: str = APP_NAME) -> None:
         winreg.SetValueEx(k, name, 0, winreg.REG_SZ, command or default_command())
 
 
+def ensure_enabled(command: str | None = None, name: str = APP_NAME) -> bool:
+    """Cria ou corrige a entrada. Retorna True quando alterou o Registro."""
+    expected = command or default_command()
+    if current(name) == expected:
+        return False
+    enable(expected, name)
+    return True
+
+
+def reconcile(settings, name: str = APP_NAME) -> bool:
+    """Migra o padrão uma vez e aplica a preferência atual ao Registro."""
+    migrated = not settings.autostart_setup
+    if migrated:
+        settings.autostart = True
+        settings.autostart_setup = True
+    if settings.autostart:
+        ensure_enabled(name=name)
+    else:
+        disable(name)
+    return migrated
+
+
 def disable(name: str = APP_NAME) -> None:
     if not HAVE_WINREG:
         return

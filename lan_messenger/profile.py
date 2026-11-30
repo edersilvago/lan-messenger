@@ -51,7 +51,8 @@ class Settings:
     snd_file: bool = True
     # -- Segurança / inicialização --
     crypto_key: str = ""              # PSK base64 (tela Rede); "" = sem cripto
-    autostart: bool = False           # iniciar com o Windows (HKCU Run)
+    autostart: bool = True            # iniciar com o Windows (HKCU Run)
+    autostart_setup: bool = False     # migração v1.50 já aplicada
     # -- Mensagens / Janela de Mensagem (tela Mensagens) --
     show_recent: bool = True          # exibir mensagens recentes ao abrir
     show_datetime: bool = True        # mostrar data/hora (desmarcado = "não mostrar")
@@ -121,7 +122,7 @@ def load(base: str | Path | None = None) -> tuple[Profile, Settings]:
                       "sounds_enabled", "snd_message", "snd_broadcast",
                       "snd_msg_mode", "snd_repeat", "snd_repeat_sec",
                       "snd_user_online", "snd_file",
-                      "crypto_key", "autostart",
+                       "crypto_key", "autostart", "autostart_setup",
                       "show_recent", "show_datetime", "incoming_behavior",
                       "keep_focus", "font_size", "toast_enabled",
                       "group_aliases", "hidden_groups",

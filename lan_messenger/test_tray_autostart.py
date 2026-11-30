@@ -19,6 +19,14 @@ def main() -> None:
         assert autostart.ensure_enabled("new-cmd", name=name) is True
         assert autostart.current(name) == "new-cmd"
         assert autostart.ensure_enabled("new-cmd", name=name) is False
+        settings = Settings(autostart=False, autostart_setup=False)
+        assert autostart.reconcile(settings, name=name) is True
+        assert settings.autostart is True
+        assert settings.autostart_setup is True
+        assert autostart.reconcile(settings, name=name) is False
+        settings.autostart = False
+        assert autostart.reconcile(settings, name=name) is False
+        assert autostart.is_enabled(name) is False
         autostart.disable(name)
         assert autostart.is_enabled(name) is False
         print("OK autostart cria e repara comando antigo")
@@ -35,8 +43,6 @@ def main() -> None:
     base = Path(__file__).parent
     for name in ("installer_win10_11.iss", "installer_win7_81.iss"):
         script = (base / name).read_text(encoding="utf-8")
-        assert "[Registry]" in script, name
-        assert "CurrentVersion\\Run" in script, name
         assert 'Parameters: "--register-autostart"' in script, name
         assert "runasoriginaluser" in script, name
     print("OK instaladores registram inicialização no usuário original")

@@ -42,6 +42,9 @@ Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; Tasks: desktopicon
 
 [Run]
+; Registra no HKCU do usuário que abriu o instalador, não no usuário elevado.
+Filename: "{app}\{#MyAppExe}"; Parameters: "--register-autostart"; \
+  Flags: runhidden waituntilterminated runasoriginaluser
 ; Idempotente: apaga regras antigas (inclusive de versões anteriores) antes.
 Filename: "netsh"; Parameters: "advfirewall firewall delete rule name=""LANMsg UDP Discovery"""; Flags: runhidden
 Filename: "netsh"; Parameters: "advfirewall firewall delete rule name=""LANMsg TCP Chat"""; Flags: runhidden

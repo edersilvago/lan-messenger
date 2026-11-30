@@ -6,6 +6,14 @@ script top-level, onde import relativo falharia.
 import sys
 import threading
 
+
+if "--register-autostart" in sys.argv:
+    from lan_messenger import autostart, profile
+    _profile, _settings = profile.load()
+    if autostart.reconcile(_settings):
+        profile.save(_profile, _settings)
+    raise SystemExit(0)
+
 from lan_messenger.app_gui import log_crash, main
 
 
