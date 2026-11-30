@@ -296,6 +296,8 @@ texto viram emoji após envio (sem alterar URLs).
   temporários; aviso inicial, Sobre e Ajuda usam o mesmo fluxo.
 - v1.49: instalação mostra progresso; app só fecha após confirmação do
   auxiliar; falha reabre a versão anterior e preserva log de diagnóstico.
+- v1.50: início com o Windows vem ativo em instalações novas; instalador
+  registra no usuário correto e o app repara entradas ausentes ou antigas.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:

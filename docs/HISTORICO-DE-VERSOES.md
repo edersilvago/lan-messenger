@@ -1,6 +1,18 @@
 # Histórico de versões
 
-Versão atual: **v1.49**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.50**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.50 — inicialização automática confiável
+- Instalações novas ativam “Iniciar com o Windows” por padrão.
+- Os dois instaladores registram o autostart no `HKCU` do usuário original,
+  mesmo quando a instalação recebe elevação administrativa.
+- A primeira execução após atualizar instalações antigas ativa e migra o
+  padrão uma única vez.
+- Cada abertura repara uma entrada ausente ou com caminho de versão antiga.
+- Depois da migração, atualizações respeitam a opção desmarcada pelo usuário.
+- O caminho de `LANMessenger.exe` permanece entre aspas no Registro.
+- Protocolo P2P, SQLite, mensagens, notificações, transferências e regras de
+  negócio permanecem inalterados.
 
 ## v1.49 — instalação visível e falha recuperável
 - O instalador usa `/SILENT` em vez de `/VERYSILENT`.

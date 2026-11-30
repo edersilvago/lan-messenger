@@ -78,7 +78,9 @@ python -m unittest discover -s lan_messenger -p "test_*.py" -v
 C:\Python38\python.exe -m unittest discover -s lan_messenger -p "test_*.py" -v
 ```
 
-16 suítes cobrindo: criptografia, presença UDP/TCP, faixas VPN, balões, emojis, grupos, histórico, sons/atalhos, instância dupla, tray/autostart, menus, temas e transferências.
+31 suítes cobrindo: criptografia, presença UDP/TCP, faixas VPN, balões,
+emojis, grupos, histórico, sons/atalhos, instância dupla, tray/autostart,
+menus, temas, atualizações e transferências.
 
 ## E2E em 2 PCs (resumo)
 

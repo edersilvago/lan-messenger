@@ -406,6 +406,8 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
 - v1.49: instalador mostra progresso com `/SILENT`; o app só encerra após
   confirmar que o auxiliar iniciou; falhas reabrem a versão anterior e
   preservam instalador e log para diagnóstico.
+- v1.50: instalações novas ativam o início com o Windows; o instalador
+  registra no perfil do usuário original e o app corrige caminhos antigos.
 
 ## Limites do P2P puro (por arquitetura, não por falta)
 
