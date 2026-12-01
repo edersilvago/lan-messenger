@@ -298,6 +298,8 @@ texto viram emoji após envio (sem alterar URLs).
   auxiliar; falha reabre a versão anterior e preserva log de diagnóstico.
 - v1.50: início com o Windows vem ativo em instalações novas; instalador
   registra no usuário correto e o app repara entradas ausentes ou antigas.
+- v1.51: lista principal reaproveita linhas ao mover contatos ou alterar
+  grupos, eliminando o quadro vazio e a piscada durante a reorganização.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:

@@ -408,6 +408,8 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
   preservam instalador e log para diagnóstico.
 - v1.50: instalações novas ativam o início com o Windows; o instalador
   registra no perfil do usuário original e o app corrige caminhos antigos.
+- v1.51: a lista reaproveita grupos e contatos durante reorganizações;
+  mover contatos não apaga mais toda a área até a reconstrução terminar.
 
 ## Limites do P2P puro (por arquitetura, não por falta)
 

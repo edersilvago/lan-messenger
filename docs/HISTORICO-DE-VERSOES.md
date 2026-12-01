@@ -1,6 +1,15 @@
 # Histórico de versões
 
-Versão atual: **v1.50**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.51**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.51 — lista de contatos sem piscar
+- A lista não destrói mais todos os grupos e contatos quando sua estrutura muda.
+- Contatos e cabeçalhos existentes são reaproveitados durante movimentações.
+- Somente linhas realmente adicionadas ou removidas criam ou destroem widgets.
+- Grupos recolhidos continuam ocultos sem perder suas linhas internas.
+- Seleção, posição visual e organização permanecem estáveis durante a atualização.
+- Protocolo P2P, SQLite, mensagens, notificações, transferências e regras de
+  negócio permanecem inalterados.
 
 ## v1.50 — inicialização automática confiável
 - Instalações novas ativam “Iniciar com o Windows” por padrão.
