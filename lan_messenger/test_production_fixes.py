@@ -26,6 +26,87 @@ def main() -> None:
     assert app_gui.roster_layout_signature(groups_b, ["TI", "RH"], set()) != sig_a
     print("OK presença atualiza linhas sem reconstruir toda a lista")
 
+    class FakeBox:
+        def __init__(self):
+            self.children = []
+            self.visible = []
+
+        def winfo_children(self):
+            return list(self.children)
+
+    class FakeButton:
+        def __init__(self, parent, **kwargs):
+            self.parent = parent
+            self.options = dict(kwargs)
+            self.destroyed = False
+            parent.children.append(self)
+
+        def configure(self, **kwargs):
+            self.options.update(kwargs)
+
+        def bind(self, *_args, **_kwargs):
+            pass
+
+        def pack(self, before=None, **_kwargs):
+            if self in self.parent.visible:
+                self.parent.visible.remove(self)
+            if before is None:
+                self.parent.visible.append(self)
+            else:
+                self.parent.visible.insert(self.parent.visible.index(before), self)
+
+        def pack_forget(self):
+            if self in self.parent.visible:
+                self.parent.visible.remove(self)
+
+        def destroy(self):
+            self.destroyed = True
+            self.pack_forget()
+            if self in self.parent.children:
+                self.parent.children.remove(self)
+
+    tree = SimpleNamespace(
+        roster_box=FakeBox(),
+        _roster_group_rows={},
+        _roster_rows={},
+        _item_group={},
+        _item_ip={},
+        _collapsed_groups=set(),
+        _selected_ip="10.0.0.1",
+        _load_icon=lambda *_args: None,
+        _toggle_group=lambda _dept: None,
+        _group_popup=lambda *_args: None,
+        _on_user_click=lambda _ip: None,
+        open_chat=lambda _ip: None,
+        _user_popup=lambda *_args: None,
+        disc=SimpleNamespace(is_stale=lambda _ip: False),
+    )
+    real_button = app_gui.ctk.CTkButton
+    app_gui.ctk.CTkButton = FakeButton
+    try:
+        app_gui.App._reconcile_roster(tree, groups_a, ["TI", "RH"], {
+            "10.0.0.1": {"display": "Ana", "status": "online"},
+            "10.0.0.2": {"display": "Beto", "status": "offline"},
+        })
+        ana_row = tree._roster_rows["10.0.0.1"]
+        ti_head = tree._roster_group_rows["TI"]
+        app_gui.App._reconcile_roster(tree, {
+            "TI": [("10.0.0.1", {"status": "online"}),
+                   ("10.0.0.3", {"status": "online"})],
+            "RH": [("10.0.0.2", {"status": "offline"})],
+        }, ["TI", "RH"], {
+            "10.0.0.1": {"display": "Ana", "status": "online"},
+            "10.0.0.2": {"display": "Beto", "status": "offline"},
+            "10.0.0.3": {"display": "Caio", "status": "online"},
+        })
+    finally:
+        app_gui.ctk.CTkButton = real_button
+    assert tree._roster_rows["10.0.0.1"] is ana_row
+    assert tree._roster_group_rows["TI"] is ti_head
+    assert not ana_row.destroyed and not ti_head.destroyed
+    assert len(tree.roster_box.visible) == 5
+    print("OK mudança estrutural reaproveita lista sem quadro vazio")
+
     x, y = app_gui.center_in_area(650, 620, (1920, 0, 3840, 1040))
     assert (x, y) == (2555, 210), (x, y)
     print("OK conversa centraliza no monitor da janela principal")
