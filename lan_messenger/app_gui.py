@@ -1990,6 +1990,7 @@ class App:
         self._collapsed_groups: set[str] = set()
         self._seen_online: set[str] | None = None  # None = primeira carga (sem som)
         self._roster_sig: tuple = ()
+        self._roster_group_rows: dict[str, object] = {}
         self._roster_rows: dict[str, object] = {}
         self._refresh_count: int = 0
         self._manual_status = False
@@ -2659,69 +2660,107 @@ class App:
             self._update_status_buttons()
             return
         self._roster_sig = sig
-        for w in self.roster_box.winfo_children():
-            try:
-                w.destroy()
-            except tk.TclError:
-                pass
-        self._item_ip.clear()
-        self._item_group.clear()
-        self._roster_rows.clear()
-        img_group = self._load_icon("usergroup.png", 16)
-        img_user = self._load_icon("user.png", 16)
-        for dept in labels:
-            members = groups[dept]
-            open_ = dept not in self._collapsed_groups
-            head = ctk.CTkButton(self.roster_box,
-                                 text=f"{'▾' if open_ else '▸'} {dept} ({len(members)})",
-                                 anchor="w", fg_color="transparent",
-                                 text_color=("black", "white"),
-                                 font=ctk.CTkFont(weight="bold"),
-                                 command=lambda d=dept: self._toggle_group(d))
-            if img_group is not None:
-                try:
-                    head.configure(image=img_group)
-                except tk.TclError:
-                    pass
-            head.pack(fill="x", pady=(4, 0))
-            head.bind("<Button-3>", lambda e, d=dept: self._group_popup(e, d), add="+")
-            self._item_group[head] = dept
-            if not open_:
-                continue
-            for ip, info in members:
-                icon = roster.STATUS_ICON.get(info.get("status", "online"), "?")
-                label = roster.label_of(info)
-                if info.get("self"):
-                    label += " (você)"
-                elif info.get("status") == "online" and self.disc.is_stale(ip):
-                    label += " (sinal fraco)"
-                st_color = ROSTER_STATUS_COLORS.get(info.get("status", "online"),
-                                                   ("black", "white"))
-                row = ctk.CTkButton(self.roster_box, text=f"{icon} {label}",
-                                    anchor="w", fg_color="transparent",
-                                    text_color=st_color,
-                                    command=lambda i=ip: self._on_user_click(i))
-                if img_user is not None:
-                    try:
-                        row.configure(image=img_user)
-                    except tk.TclError:
-                        pass
-                if ip == self._selected_ip:
-                    try:
-                        row.configure(fg_color=("gray75", "gray30"))
-                    except tk.TclError:
-                        pass
-                row.pack(fill="x", padx=(16, 0))
-                row.bind("<Double-Button-1>", lambda e, i=ip: self.open_chat(i), add="+")
-                row.bind("<Button-3>", lambda e, i=ip: self._user_popup(e, i), add="+")
-                self._item_ip[row] = ip
-                self._roster_rows[ip] = row
+        self._reconcile_roster(groups, labels, peers)
         self.statusbar.configure(
             text=f"Meus Dados: {self.profile.effective_display()} [{status_pt(self.disc.status)}] | "
                  f"{n_online} online"
                  + (f" ({stale_n} sinal fraco)" if stale_n else "")
                  + (" 🔒" if self.key else " (sem cripto)"))
         self._update_status_buttons()
+
+    def _reconcile_roster(self, groups: dict, labels: list[str],
+                          peers: dict[str, dict]) -> None:
+        """Reaproveita linhas e só cria/remove contatos realmente alterados."""
+        wanted_groups = set(labels)
+        for dept, head in list(self._roster_group_rows.items()):
+            if dept in wanted_groups:
+                continue
+            try:
+                head.destroy()
+            except tk.TclError:
+                pass
+            self._item_group.pop(head, None)
+            self._roster_group_rows.pop(dept, None)
+
+        wanted_ips = {ip for dept in labels for ip, _info in groups[dept]}
+        for ip, row in list(self._roster_rows.items()):
+            if ip in wanted_ips:
+                continue
+            try:
+                row.destroy()
+            except tk.TclError:
+                pass
+            self._item_ip.pop(row, None)
+            self._roster_rows.pop(ip, None)
+
+        img_group = self._load_icon("usergroup.png", 16)
+        img_user = self._load_icon("user.png", 16)
+        visible: list[tuple[object, dict]] = []
+        for dept in labels:
+            members = groups[dept]
+            open_ = dept not in self._collapsed_groups
+            head = self._roster_group_rows.get(dept)
+            if head is None:
+                head = ctk.CTkButton(
+                    self.roster_box, anchor="w", fg_color="transparent",
+                    text_color=("black", "white"),
+                    font=ctk.CTkFont(weight="bold"),
+                    command=lambda d=dept: self._toggle_group(d))
+                if img_group is not None:
+                    try:
+                        head.configure(image=img_group)
+                    except tk.TclError:
+                        pass
+                head.bind("<Button-3>",
+                          lambda e, d=dept: self._group_popup(e, d), add="+")
+                self._roster_group_rows[dept] = head
+            head.configure(
+                text=f"{'▾' if open_ else '▸'} {dept} ({len(members)})",
+                command=lambda d=dept: self._toggle_group(d))
+            self._item_group[head] = dept
+            visible.append((head, {"fill": "x", "pady": (4, 0)}))
+            if not open_:
+                continue
+            for ip, info in members:
+                row = self._roster_rows.get(ip)
+                if row is None:
+                    row = ctk.CTkButton(
+                        self.roster_box, anchor="w", fg_color="transparent",
+                        command=lambda i=ip: self._on_user_click(i))
+                    if img_user is not None:
+                        try:
+                            row.configure(image=img_user)
+                        except tk.TclError:
+                            pass
+                    row.bind("<Double-Button-1>",
+                             lambda e, i=ip: self.open_chat(i), add="+")
+                    row.bind("<Button-3>",
+                             lambda e, i=ip: self._user_popup(e, i), add="+")
+                    self._roster_rows[ip] = row
+                self._item_ip[row] = ip
+                visible.append((row, {"fill": "x", "padx": (16, 0)}))
+
+        visible_widgets = {widget for widget, _pack in visible}
+        managed = list(self._roster_group_rows.values()) + list(
+            self._roster_rows.values())
+        for widget in managed:
+            if widget not in visible_widgets:
+                try:
+                    widget.pack_forget()
+                except tk.TclError:
+                    pass
+
+        anchor = None
+        for widget, pack_options in reversed(visible):
+            try:
+                if anchor is None:
+                    widget.pack(**pack_options)
+                else:
+                    widget.pack(before=anchor, **pack_options)
+                anchor = widget
+            except tk.TclError:
+                pass
+        self._update_roster_rows(peers)
 
     def _update_roster_rows(self, peers: dict[str, dict]) -> None:
         """Atualiza texto, cor e seleção sem destruir widgets."""

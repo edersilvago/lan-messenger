@@ -81,8 +81,12 @@ def main() -> None:
         _user_popup=lambda *_args: None,
         disc=SimpleNamespace(is_stale=lambda _ip: False),
     )
+    tree._update_roster_rows = lambda peers: app_gui.App._update_roster_rows(
+        tree, peers)
     real_button = app_gui.ctk.CTkButton
+    real_font = app_gui.ctk.CTkFont
     app_gui.ctk.CTkButton = FakeButton
+    app_gui.ctk.CTkFont = lambda **kwargs: kwargs
     try:
         app_gui.App._reconcile_roster(tree, groups_a, ["TI", "RH"], {
             "10.0.0.1": {"display": "Ana", "status": "online"},
@@ -101,6 +105,7 @@ def main() -> None:
         })
     finally:
         app_gui.ctk.CTkButton = real_button
+        app_gui.ctk.CTkFont = real_font
     assert tree._roster_rows["10.0.0.1"] is ana_row
     assert tree._roster_group_rows["TI"] is ti_head
     assert not ana_row.destroyed and not ti_head.destroyed
