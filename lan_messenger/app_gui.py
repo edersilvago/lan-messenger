@@ -317,6 +317,40 @@ def status_pt(status: str) -> str:
     return STATUS_PT.get(str(status or "online"), str(status))
 
 
+def automatic_presence_status(status: str, manual: bool, idle_seconds: float,
+                              away_after_min: int) -> str:
+    """Calcula presença automática sem alterar estados escolhidos manualmente."""
+    if manual:
+        return status
+    threshold = max(1, int(away_after_min)) * 60
+    if status == "online" and idle_seconds >= threshold:
+        return "away"
+    if status == "away" and idle_seconds < threshold:
+        return "online"
+    return status
+
+
+def system_idle_seconds() -> float | None:
+    """Inatividade global do teclado/mouse no Windows; None em falha."""
+    if os.name != "nt":
+        return None
+    try:
+        import ctypes
+
+        class _LASTINPUTINFO(ctypes.Structure):
+            _fields_ = [("cbSize", ctypes.c_uint),
+                        ("dwTime", ctypes.c_uint)]
+
+        info = _LASTINPUTINFO(ctypes.sizeof(_LASTINPUTINFO), 0)
+        if not ctypes.windll.user32.GetLastInputInfo(ctypes.byref(info)):
+            return None
+        ctypes.windll.kernel32.GetTickCount.restype = ctypes.c_uint
+        tick = int(ctypes.windll.kernel32.GetTickCount())
+        return float((tick - int(info.dwTime)) & 0xFFFFFFFF) / 1000.0
+    except Exception:
+        return None
+
+
 # cores do balão mencionado (claro, escuro) — leve toque amarelo
 MENTION_BG = ("#FFF6DE", "#3D3517")
 MENTION_NAME_FG = ("#B45309", "#FFB74D")
@@ -2306,14 +2340,21 @@ class App:
     # -- presença / inatividade (tela Geral) --------------------------
     def touch(self) -> None:
         self._last_active = time.time()
-        if not self._manual_status and self.disc.status == "away":
-            self.disc.set_status("online")
+        self._sync_automatic_presence(0.0)
+
+    def _sync_automatic_presence(self, idle_seconds: float) -> None:
+        status = automatic_presence_status(
+            self.disc.status, self._manual_status, idle_seconds,
+            self.settings.away_after_min)
+        if status != self.disc.status:
+            self.disc.set_status(status)
+            self.refresh()
 
     def _away_check(self) -> None:
-        idle_min = (time.time() - self._last_active) / 60
-        if (not self._manual_status and idle_min >= self.settings.away_after_min
-                and self.disc.status == "online"):
-            self.disc.set_status("away")
+        idle_seconds = system_idle_seconds()
+        if idle_seconds is None:
+            idle_seconds = time.time() - self._last_active
+        self._sync_automatic_presence(idle_seconds)
         self.root.after(30000, self._away_check)
 
     def _on_quit(self) -> None:
@@ -3216,7 +3257,6 @@ class App:
         if msg.get("bcast") and gw is not None:
             mentioned = self._mentioned(text)
             gw.incoming(ip, self.selected_info(ip), text, mention=mentioned)
-            self.touch()
             gw_focused = False
             try:
                 gw_focused = bool(gw.win.focused)
@@ -3249,7 +3289,6 @@ class App:
                                            announce=not focus_mode)
         if focus_mode:
             self._flash_chat_window(self.chat_windows[ip])
-        self.touch()
         if not focus_mode and self._in_tray and self.tray is not None:
             self.tray.set_unread(True)
             # broadcast com @meu-nome (janela de grupo fechada): avisa menção
