@@ -18,11 +18,15 @@ def main() -> None:
         ],
         "RH": [("10.0.0.3", {"display": "Ana"})],
     }
-    assert app_gui.first_group_contact(searchable, "TI", "a") == "10.0.0.1"
-    assert app_gui.first_group_contact(searchable, "TI", "B") == "10.0.0.2"
-    assert app_gui.first_group_contact(searchable, "TI", "z") == ""
-    assert app_gui.first_group_contact(searchable, "RH", "a") == "10.0.0.3"
-    print("OK digitação no grupo encontra primeiro contato pela inicial")
+    assert app_gui.filter_roster_groups(searchable, "alv") == {
+        "TI": [("10.0.0.1", {"display": "Álvaro"})],
+    }
+    assert app_gui.filter_roster_groups(searchable, "ANA") == {
+        "RH": [("10.0.0.3", {"display": "Ana"})],
+    }
+    assert app_gui.filter_roster_groups(searchable, "z") == {}
+    assert app_gui.filter_roster_groups(searchable, "") == searchable
+    print("OK pesquisa filtra contatos por nome durante a digitação")
 
     groups_a = {
         "TI": [("10.0.0.1", {"status": "online"})],
