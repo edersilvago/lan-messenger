@@ -364,6 +364,17 @@ def _norm_name(s: str) -> str:
         "ascii", "ignore").decode("ascii").lower()
 
 
+def first_group_contact(groups: dict, group: str, initial: str) -> str:
+    """Retorna o primeiro contato do grupo que começa pela letra informada."""
+    prefix = _norm_name(str(initial or ""))
+    if not prefix:
+        return ""
+    for ip, info in groups.get(group, []):
+        if _norm_name(roster.label_of(info)).startswith(prefix):
+            return str(ip)
+    return ""
+
+
 def mentioned_me(text: str, display: str, user: str = "") -> bool:
     """True se a mensagem contém @<nome> meu (comparação sem acento/caixa).
 
@@ -2053,6 +2064,7 @@ class App:
         self.root.after(4000, self._outbox_tick)
         root.bind_all("<KeyPress>", lambda e: self.touch(), add="+")
         root.bind_all("<ButtonPress>", lambda e: self.touch(), add="+")
+        root.bind("<KeyPress>", self._on_roster_type, add="+")
         esc_closes(root, self._on_esc_main)
         root.protocol("WM_DELETE_WINDOW", self._on_quit)
         root.bind("<F2>", self._on_tree_key, add="+")
@@ -2901,6 +2913,70 @@ class App:
         elif key in ("Up", "Down") and (getattr(event, "state", 0) & 0x4):
             if self._selected_group:
                 self.move_group(self._selected_group, -1 if key == "Up" else 1)
+
+    def _on_roster_type(self, event) -> None:
+        """Seleciona pelo nome o primeiro contato do grupo ativo."""
+        group = self._selected_group
+        char = str(getattr(event, "char", "") or "")
+        if not group or len(char) != 1 or not char.isalpha():
+            return
+        if getattr(event, "state", 0) & 0xC:
+            return
+        widget = getattr(event, "widget", None)
+        try:
+            widget_class = str(widget.winfo_class()).lower()
+        except (AttributeError, tk.TclError):
+            widget_class = ""
+        if any(name in widget_class for name in ("entry", "text", "spinbox")):
+            return
+
+        peers = dict(self.disc.get_roster())
+        me = self._self_ip()
+        if me not in peers:
+            peers[me] = self._self_info()
+        groups = roster.group_peers(
+            peers, hide_offline=self.settings.hide_offline,
+            aliases=self.settings.group_aliases,
+            hidden=self.settings.hidden_groups,
+            overrides=self.settings.peer_groups,
+            custom=self.settings.custom_groups)
+        ip = first_group_contact(groups, group, char)
+        if not ip:
+            return
+        if group in self._collapsed_groups:
+            self._collapsed_groups.discard(group)
+            self._roster_sig = ()
+        self._selected_ip = ip
+        self._selected_group = ""
+        self.refresh()
+        row = self._roster_rows.get(ip)
+        if row is not None:
+            try:
+                row.focus_set()
+                self.root.after_idle(lambda r=row: self._show_roster_row(r))
+            except tk.TclError:
+                pass
+
+    def _show_roster_row(self, row) -> None:
+        """Rola a lista somente quando a linha selecionada está fora da área."""
+        canvas = getattr(self.roster_box, "_parent_canvas", None)
+        if canvas is None:
+            return
+        try:
+            canvas.update_idletasks()
+            row_top = row.winfo_y()
+            row_bottom = row_top + row.winfo_height()
+            view_top = canvas.canvasy(0)
+            view_height = canvas.winfo_height()
+            content_height = self.roster_box.winfo_reqheight()
+            scrollable = max(1, content_height - view_height)
+            if row_top < view_top:
+                canvas.yview_moveto(max(0.0, row_top / scrollable))
+            elif row_bottom > view_top + view_height:
+                canvas.yview_moveto(min(
+                    1.0, (row_bottom - view_height) / scrollable))
+        except tk.TclError:
+            pass
 
     def _group_menu(self, dept: str) -> tk.Menu:
         m = tk.Menu(self.root, tearoff=0)
