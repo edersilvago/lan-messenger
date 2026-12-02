@@ -41,6 +41,16 @@ def main() -> None:
     assert search_app.refreshes == 1
     print("OK pesquisa filtra contatos por nome durante a digitação")
 
+    # massa envia para offline também (nova opção): hide_offline=False inclui offline
+    with_offline = app_gui.roster.group_peers(
+        {"10.0.0.1": {"display": "Ana", "status": "online"},
+         "10.0.0.2": {"display": "Beto", "status": "offline"}},
+        hide_offline=False)
+    ips_off = [ip for ip, _info in with_offline.get("Geral", [])]
+    assert "10.0.0.2" in ips_off, ips_off
+    print("OK massa pode incluir contatos offline")
+    print("OK pesquisa filtra contatos por nome durante a digitação")
+
     groups_a = {
         "TI": [("10.0.0.1", {"status": "online"})],
         "RH": [("10.0.0.2", {"status": "offline"})],

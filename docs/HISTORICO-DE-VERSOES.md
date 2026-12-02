@@ -1,6 +1,14 @@
 # Histórico de versões
 
-Versão atual: **v1.56**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.57**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.57 — envio em massa para usuários offline
+- Tela “Enviar Mensagem em Massa” ganha checkbox “Incluir usuários offline”.
+- Quando marcado, contatos offline aparecem na lista e podem ser selecionados.
+- A mensagem fica na fila local (SQLite) e é entregue automaticamente quando o
+  contato volta online — o remetente só precisa deixar o app aberto.
+- Protocolo P2P, SQLite, mensagens, notificações, transferências e regras de
+  negócio permanecem inalterados.
 
 ## v1.56 — menos tráfego de beacon na VPN
 - O beacon periódico anuncia somente para colegas já conhecidos (peers online).

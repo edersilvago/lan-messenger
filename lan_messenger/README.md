@@ -421,6 +421,8 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
 - v1.56: beacon periódico envia unicast somente para peers já conhecidos;
   a varredura completa de todas as faixas de rede ocorre a cada ~2 minutos,
   reduzindo muito o tráfego de UDP na VPN com muitos clientes.
+- v1.57: mensagem em massa ganha checkbox “Incluir usuários offline”;
+  a mensagem fica na fila local e é entregue quando o contato voltar online.
 
 ## Limites do P2P puro (por arquitetura, não por falta)
 

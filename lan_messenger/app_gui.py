@@ -312,6 +312,8 @@ texto viram emoji após envio (sem alterar URLs).
   extração `_MEI` no temporário que podia falhar ao carregar a DLL do Python.
 - v1.56: o beacon de presença anuncia somente para colegas já conhecidos;
   a varredura completa de todas as faixas ocorre esporadicamente, aliviando a VPN.
+- v1.57: mensagem em massa inclui checkbox para enviar também a contatos
+  offline; a mensagem fica na fila e é entregue quando eles voltam online.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -4176,26 +4178,111 @@ class App:
 
     def mass_dialog(self) -> None:
         """Enviar Mensagem em Massa com checkboxes por grupo (tela clássica)."""
-        groups = roster.group_peers(self.disc.get_roster(), hide_offline=True,
+        win = ctk.CTkToplevel(self.root)
+        win.title("Enviar Mensagem em Massa")
+        win.geometry("420x220")
+        win.columnconfigure(0, weight=1)
+        win.rowconfigure(1, weight=1)
+        win.bind("<Escape>", lambda _e: win.destroy(), add="+")
+        ctk.CTkLabel(win, text="Texto da mensagem:", anchor="w").grid(
+            row=0, column=0, sticky="ew", padx=8, pady=(8, 2))
+        self._mass_text = ctk.CTkTextbox(win, height=90)
+        self._mass_text.grid(row=1, column=0, sticky="nsew", padx=8, pady=(0, 4))
+        ctk.CTkLabel(win, text="Destinatários:", anchor="w").grid(
+            row=2, column=0, sticky="ew", padx=8, pady=(4, 2))
+        self._mass_include_offline = ctk.CTkCheckBox(
+            win, text="Incluir usuários offline (entregue quando voltar online)",
+            command=self._mass_toggle_offline)
+        self._mass_include_offline.grid(row=2, column=0, sticky="e", padx=8, pady=(4, 2))
+        body = ctk.CTkScrollableFrame(win)
+        body.grid(row=3, column=0, sticky="nsew", padx=8, pady=4)
+        body.columnconfigure(0, weight=1)
+        ctk.CTkLabel(body, text="Carregando grupos...", anchor="w").pack(
+            fill="x", padx=4, pady=8)
+        bot = ctk.CTkFrame(win, fg_color="transparent")
+        bot.grid(row=4, column=0, sticky="ew", padx=8, pady=(4, 8))
+        bot.columnconfigure(0, weight=1)
+        self._mass_send_btn = ctk.CTkButton(
+            bot, text="Enviar", width=90, state="disabled",
+            command=lambda: self._mass_send_confirmed(win))
+        self._mass_send_btn.pack(side="right")
+        ctk.CTkButton(bot, text="Cancelar", width=90,
+                      command=win.destroy).pack(side="right", padx=4)
+
+        win.columnconfigure(0, weight=1)
+        win.rowconfigure(3, weight=1)
+
+        self._mass_win = win
+        self._mass_body = body
+        self._mass_groups = {}
+        self._mass_send = None
+        self._mass_load_groups()
+
+    def _mass_toggle_offline(self) -> None:
+        self._mass_load_groups()
+
+    def _mass_load_groups(self) -> None:
+        include_off = bool(self._mass_include_offline.get())
+        groups = roster.group_peers(self.disc.get_roster(), hide_offline=not include_off,
                                     aliases=self.settings.group_aliases,
                                     hidden=self.settings.hidden_groups,
                                     overrides=self.settings.peer_groups,
                                     custom=self.settings.custom_groups)
+        self._mass_groups = groups
+        for widget in self._mass_body.winfo_children():
+            widget.destroy()
+        self._mass_vars: dict[str, tk.BooleanVar] = {}
+        if not groups:
+            ctk.CTkLabel(
+                self._mass_body,
+                text="Nenhum usuário " + ("online ou offline." if include_off else "online."),
+                anchor="w").pack(fill="x", padx=4, pady=8)
+            self._mass_send_btn.configure(state="disabled")
+            return
+        for dept, members in groups.items():
+            var = tk.BooleanVar(value=False)
+            self._mass_vars[dept] = var
+            head = ctk.CTkFrame(self._mass_body, fg_color="transparent")
+            head.pack(fill="x", pady=(4, 0))
+            ctk.CTkCheckBox(
+                head, text=f"{dept} ({len(members)})", variable=var,
+                font=ctk.CTkFont(weight="bold")).pack(side="left")
+            box = ctk.CTkFrame(self._mass_body, fg_color="transparent")
+            box.pack(fill="x", padx=24)
+            for ip, info in members:
+                uvar = tk.BooleanVar(value=False)
+                self._mass_vars[f"u:{ip}"] = uvar
+                mark = roster.STATUS_ICON.get(info.get("status", "online"), "?")
+                ctk.CTkCheckBox(
+                    box, text=f"{mark} {roster.label_of(info)}".rstrip(),
+                    variable=uvar).pack(fill="x", padx=4)
+        self._mass_send_btn.configure(state="normal")
+        self._mass_send_btn.configure(
+            command=lambda: self._mass_send_confirmed(self._mass_win))
 
-        def send(ips: list[str], text: str) -> dict[str, str]:
+    def _mass_send_confirmed(self, win: tk.Misc) -> None:
+        selected = [k[2:] for k, v in self._mass_vars.items()
+                    if k.startswith("u:") and v.get()]
+        if not selected:
+            messagebox.showinfo("Broadcast", "Marque ao menos um destinatário.", parent=win)
+            return
+        text = self._mass_text.get("1.0", "end").strip()
+        if not text:
+            messagebox.showinfo("Broadcast", "Digite o texto.", parent=win)
+            return
+        win.destroy()
+
+        def send(ips: list[str], texto: str) -> dict[str, str]:
             res = chat.send_broadcast(
-                ips, text, from_name=self.profile.effective_display(),
+                ips, texto, from_name=self.profile.effective_display(),
                 from_user=config.my_user(), key=self.key)
             for ip, st in res.items():
                 if st == "ok":
-                    self.store.add_message(f"mass-{time.time()}-{ip}", ip, "out", text)
-                    logger.log_message(self.settings, self.peer_label(ip), "out", text)
+                    self.store.add_message(f"mass-{time.time()}-{ip}", ip, "out", texto)
+                    logger.log_message(self.settings, self.peer_label(ip), "out", texto)
             return res
 
-        if not groups:
-            messagebox.showinfo("Broadcast", "Nenhum usuário online.")
-            return
-        mass.open_mass_dialog(self.root, groups, send)
+        send(selected, text)
 
     def open_history(self, select_peer: str = "") -> None:
         """Ver Histórico de Mensagens (atalho da principal / botão da conversa)."""
