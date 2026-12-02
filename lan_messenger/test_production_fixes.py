@@ -26,6 +26,19 @@ def main() -> None:
     }
     assert app_gui.filter_roster_groups(searchable, "z") == {}
     assert app_gui.filter_roster_groups(searchable, "") == searchable
+    search_entry = SimpleNamespace(value="ana")
+    search_entry.get = lambda: search_entry.value
+    search_entry.delete = lambda *_args: setattr(search_entry, "value", "")
+    search_app = SimpleNamespace(
+        search_entry=search_entry, _roster_sig=("old",), refreshes=0)
+    search_app._roster_search_query = lambda: (
+        app_gui.App._roster_search_query(search_app))
+    search_app.refresh = lambda: setattr(
+        search_app, "refreshes", search_app.refreshes + 1)
+    app_gui.App._clear_roster_search(search_app)
+    assert search_entry.value == ""
+    assert search_app._roster_sig == ()
+    assert search_app.refreshes == 1
     print("OK pesquisa filtra contatos por nome durante a digitação")
 
     groups_a = {
@@ -98,6 +111,9 @@ def main() -> None:
         _user_popup=lambda *_args: None,
         disc=SimpleNamespace(is_stale=lambda _ip: False),
     )
+    tree._roster_search_query = lambda: ""
+    tree._roster_empty_row = FakeButton(
+        tree.roster_box, text="Nenhum contato encontrado.")
     tree._update_roster_rows = lambda peers: app_gui.App._update_roster_rows(
         tree, peers)
     real_button = app_gui.ctk.CTkButton

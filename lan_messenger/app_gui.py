@@ -368,15 +368,20 @@ def _norm_name(s: str) -> str:
         "ascii", "ignore").decode("ascii").lower()
 
 
-def first_group_contact(groups: dict, group: str, initial: str) -> str:
-    """Retorna o primeiro contato do grupo que começa pela letra informada."""
-    prefix = _norm_name(str(initial or ""))
-    if not prefix:
-        return ""
-    for ip, info in groups.get(group, []):
-        if _norm_name(roster.label_of(info)).startswith(prefix):
-            return str(ip)
-    return ""
+def filter_roster_groups(groups: dict, query: str) -> dict:
+    """Filtra contatos pelo nome, ignorando caixa e acentos."""
+    term = _norm_name(str(query or "").strip())
+    if not term:
+        return groups
+    filtered = {}
+    for group, members in groups.items():
+        matches = [
+            (ip, info) for ip, info in members
+            if term in _norm_name(roster.label_of(info))
+        ]
+        if matches:
+            filtered[group] = matches
+    return filtered
 
 
 def mentioned_me(text: str, display: str, user: str = "") -> bool:
@@ -2068,7 +2073,6 @@ class App:
         self.root.after(4000, self._outbox_tick)
         root.bind_all("<KeyPress>", lambda e: self.touch(), add="+")
         root.bind_all("<ButtonPress>", lambda e: self.touch(), add="+")
-        root.bind("<KeyPress>", self._on_roster_type, add="+")
         esc_closes(root, self._on_esc_main)
         root.protocol("WM_DELETE_WINDOW", self._on_quit)
         root.bind("<F2>", self._on_tree_key, add="+")
@@ -2248,8 +2252,15 @@ class App:
         self._icons: dict[str, object] = {}
         for emoji, tip, cmd, icon in TOOLBAR_BUTTONS:
             self._tip(emoji, tip, getattr(self, cmd), bar, icon)
+        self.search_entry = ctk.CTkEntry(
+            self.root, height=30, placeholder_text="Pesquisar contato...")
+        self.search_entry.pack(fill="x", padx=4, pady=(0, 2))
+        self.search_entry.bind("<KeyRelease>", self._on_roster_search, add="+")
         self.roster_box = ctk.CTkScrollableFrame(self.root)
         self.roster_box.pack(fill="both", expand=True, padx=4, pady=2)
+        self._roster_empty_row = ctk.CTkLabel(
+            self.roster_box, text="Nenhum contato encontrado.",
+            text_color=("gray40", "gray70"))
         self.roster_box.bind("<Button-3>", self._bg_popup, add="+")
         self.root.bind("<Button-3>", self._bg_popup, add="+")
         foot = ctk.CTkFrame(self.root, fg_color="transparent")
@@ -2700,11 +2711,14 @@ class App:
                                     hidden=self.settings.hidden_groups,
                                     overrides=self.settings.peer_groups,
                                     custom=self.settings.custom_groups)
+        query = self._roster_search_query()
+        groups = filter_roster_groups(groups, query)
         online_now = {ip for ip, p in self.disc.get_peers().items()}
         n_online = len(online_now)
         stale_n = sum(1 for ip in online_now if self.disc.is_stale(ip))
         labels = roster.order_labels(list(groups), self.settings.group_order)
-        sig = roster_layout_signature(groups, labels, self._collapsed_groups)
+        collapsed = set() if query else self._collapsed_groups
+        sig = (bool(query), roster_layout_signature(groups, labels, collapsed))
         if self._seen_online is None:
             self._seen_online = online_now  # primeira carga: silenciosa
         else:
@@ -2757,9 +2771,10 @@ class App:
         img_group = self._load_icon("usergroup.png", 16)
         img_user = self._load_icon("user.png", 16)
         visible: list[tuple[object, dict]] = []
+        query = self._roster_search_query()
         for dept in labels:
             members = groups[dept]
-            open_ = dept not in self._collapsed_groups
+            open_ = bool(query) or dept not in self._collapsed_groups
             head = self._roster_group_rows.get(dept)
             if head is None:
                 head = ctk.CTkButton(
@@ -2800,10 +2815,13 @@ class App:
                     self._roster_rows[ip] = row
                 self._item_ip[row] = ip
                 visible.append((row, {"fill": "x", "padx": (16, 0)}))
+        if query and not visible:
+            visible.append((self._roster_empty_row,
+                            {"fill": "x", "padx": 8, "pady": 12}))
 
         visible_widgets = {widget for widget, _pack in visible}
         managed = list(self._roster_group_rows.values()) + list(
-            self._roster_rows.values())
+            self._roster_rows.values()) + [self._roster_empty_row]
         for widget in managed:
             if widget not in visible_widgets:
                 try:
@@ -2848,6 +2866,7 @@ class App:
         """Um clique seleciona; duplo abre a conversa (abre direto, simples)."""
         self._selected_ip = ip
         self._selected_group = ""
+        self._clear_roster_search()
         self.open_chat(ip)
 
     def _user_popup(self, event, ip: str) -> str:
@@ -2918,69 +2937,25 @@ class App:
             if self._selected_group:
                 self.move_group(self._selected_group, -1 if key == "Up" else 1)
 
-    def _on_roster_type(self, event) -> None:
-        """Seleciona pelo nome o primeiro contato do grupo ativo."""
-        group = self._selected_group
-        char = str(getattr(event, "char", "") or "")
-        if not group or len(char) != 1 or not char.isalpha():
-            return
-        if getattr(event, "state", 0) & 0xC:
-            return
-        widget = getattr(event, "widget", None)
+    def _roster_search_query(self) -> str:
         try:
-            widget_class = str(widget.winfo_class()).lower()
+            return self.search_entry.get().strip()
         except (AttributeError, tk.TclError):
-            widget_class = ""
-        if any(name in widget_class for name in ("entry", "text", "spinbox")):
-            return
+            return ""
 
-        peers = dict(self.disc.get_roster())
-        me = self._self_ip()
-        if me not in peers:
-            peers[me] = self._self_info()
-        groups = roster.group_peers(
-            peers, hide_offline=self.settings.hide_offline,
-            aliases=self.settings.group_aliases,
-            hidden=self.settings.hidden_groups,
-            overrides=self.settings.peer_groups,
-            custom=self.settings.custom_groups)
-        ip = first_group_contact(groups, group, char)
-        if not ip:
-            return
-        if group in self._collapsed_groups:
-            self._collapsed_groups.discard(group)
-            self._roster_sig = ()
-        self._selected_ip = ip
-        self._selected_group = ""
+    def _on_roster_search(self, _event=None) -> None:
+        self._roster_sig = ()
         self.refresh()
-        row = self._roster_rows.get(ip)
-        if row is not None:
-            try:
-                row.focus_set()
-                self.root.after_idle(lambda r=row: self._show_roster_row(r))
-            except tk.TclError:
-                pass
 
-    def _show_roster_row(self, row) -> None:
-        """Rola a lista somente quando a linha selecionada está fora da área."""
-        canvas = getattr(self.roster_box, "_parent_canvas", None)
-        if canvas is None:
+    def _clear_roster_search(self) -> None:
+        if not self._roster_search_query():
             return
         try:
-            canvas.update_idletasks()
-            row_top = row.winfo_y()
-            row_bottom = row_top + row.winfo_height()
-            view_top = canvas.canvasy(0)
-            view_height = canvas.winfo_height()
-            content_height = self.roster_box.winfo_reqheight()
-            scrollable = max(1, content_height - view_height)
-            if row_top < view_top:
-                canvas.yview_moveto(max(0.0, row_top / scrollable))
-            elif row_bottom > view_top + view_height:
-                canvas.yview_moveto(min(
-                    1.0, (row_bottom - view_height) / scrollable))
+            self.search_entry.delete(0, "end")
         except tk.TclError:
-            pass
+            return
+        self._roster_sig = ()
+        self.refresh()
 
     def _group_menu(self, dept: str) -> tk.Menu:
         m = tk.Menu(self.root, tearoff=0)
