@@ -418,6 +418,9 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
   pessoa digita e limpa automaticamente ao abrir a conversa.
 - v1.55: o instalador grava as dependências na pasta permanente do aplicativo,
   evitando falhas de carregamento de DLL na pasta temporária `_MEI`.
+- v1.56: beacon periódico envia unicast somente para peers já conhecidos;
+  a varredura completa de todas as faixas de rede ocorre a cada ~2 minutos,
+  reduzindo muito o tráfego de UDP na VPN com muitos clientes.
 
 ## Limites do P2P puro (por arquitetura, não por falta)
 

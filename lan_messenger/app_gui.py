@@ -310,6 +310,8 @@ texto viram emoji após envio (sem alterar URLs).
   limpa automaticamente ao clicar no contato para conversar.
 - v1.55: executável e dependências são instalados em pasta permanente, sem
   extração `_MEI` no temporário que podia falhar ao carregar a DLL do Python.
+- v1.56: o beacon de presença anuncia somente para colegas já conhecidos;
+  a varredura completa de todas as faixas ocorre esporadicamente, aliviando a VPN.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:

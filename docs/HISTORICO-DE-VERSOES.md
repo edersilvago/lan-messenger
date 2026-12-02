@@ -1,6 +1,15 @@
 # Histórico de versões
 
-Versão atual: **v1.55**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.56**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.56 — menos tráfego de beacon na VPN
+- O beacon periódico anuncia somente para colegas já conhecidos (peers online).
+- A varredura completa de todas as faixas de rede ocorre a cada ~2 minutos.
+- Com isso, dezenas de clientes na VPN deixam de receber centenas de pacotes UDP
+  desnecessários a cada 4 segundos.
+- O encontro inicial ao abrir o app continua imediato (sonda toda a faixa).
+- Protocolo P2P, SQLite, mensagens, notificações, transferências e regras de
+  negócio permanecem inalterados.
 
 ## v1.55 — instalação sem falha de DLL temporária
 - O aplicativo deixa de extrair `python313.dll` e dependências em `_MEI`.
