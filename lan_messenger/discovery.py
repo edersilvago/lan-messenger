@@ -457,6 +457,7 @@ class Discovery:
                     #    responderam.
                     full_scan = (self._full_scan_round % config.BEACON_FULL_SCAN_EVERY == 0)
                     self._full_scan_round += 1
+                    n = 0
                     for ip in self._beacon_targets(full_scan=full_scan):
                         try:
                             sock.sendto(msg, (ip, self.send_port))
