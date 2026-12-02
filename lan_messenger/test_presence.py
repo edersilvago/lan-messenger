@@ -51,6 +51,13 @@ def main() -> None:
     # 5. timeout maior (60s): não some rápido com jitter da VPN
     assert config.PEER_TIMEOUT >= 60.0, config.PEER_TIMEOUT
     assert config.BEACON_INTERVAL <= 5.0, config.BEACON_INTERVAL
+    # 6. beacon periódico NÃO varre toda a faixa (só peers conhecidos);
+    #    varredura completa é exceção, não regra, p/ não sobrecarregar VPN.
+    d._on_datagram(_json.dumps(on).encode("utf-8"), "10.9.9.9")
+    alvos_periodico = d._beacon_targets(full_scan=False)
+    assert alvos_periodico == ["10.9.9.9"], alvos_periodico
+    alvos_todos = d._beacon_targets(full_scan=True)
+    assert alvos_todos == ["10.9.9.9"], alvos_todos  # sem ranges cadastrados
     print("OK timeout 60s + beacon rápido")
     print("TESTE PRESENCE: PASSOU")
 
