@@ -6,5 +6,5 @@ cd /d "%~dp0.."
 pip install pyinstaller
 pyinstaller --noconfirm lan_messenger\LANMessenger.spec
 echo.
-echo EXE em dist\LANMessenger.exe
+echo App em dist\LANMessenger\
 pause

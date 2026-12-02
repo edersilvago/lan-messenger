@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 """Build Win7-compatível: rodar com o Python 3.8 + PyInstaller 5.13.2:
     C:\\Python38\\python.exe -m PyInstaller --noconfirm --distpath dist-win7 --workpath build-win7 lan_messenger\\LANMessenger_win7.spec
-Saída: dist-win7\\LANMessenger.exe (p/ Windows 7 SP1 atualizado).
+Saída: dist-win7\\LANMessenger\\ (onedir, p/ Windows 7 SP1 atualizado).
 """
 import os
 import re
@@ -84,11 +84,18 @@ pyz = PYZ(a.pure)
 exe = EXE(
     pyz,
     a.scripts,
-    a.binaries,
-    a.datas,
     [],
+    exclude_binaries=True,
     name="LANMessenger",
     console=False,
     icon=os.path.join(ROOT, "lan_messenger", "assets", "app.ico"),
     version=_exe_version(),
+)
+coll = COLLECT(
+    exe,
+    a.binaries,
+    a.datas,
+    strip=False,
+    upx=True,
+    name="LANMessenger",
 )

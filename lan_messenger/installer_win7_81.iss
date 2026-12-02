@@ -31,7 +31,7 @@ Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortugue
 Name: "desktopicon"; Description: "Criar ícone na área de trabalho"; Flags: unchecked
 
 [Files]
-Source: "..\\dist-win7\\{#MyAppExe}"; DestDir: "{app}"; DestName: "{#MyAppExe}"; Flags: ignoreversion
+Source: "..\\dist-win7\\LANMessenger\\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "assets\\app.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "assets\\*.png"; DestDir: "{app}\\assets"; Flags: ignoreversion
 Source: "assets\\sounds\\*.wav"; DestDir: "{app}\\assets\\sounds"; Flags: ignoreversion

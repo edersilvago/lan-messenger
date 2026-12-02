@@ -1,6 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""Build do .exe: a partir da RAIZ do projeto rode  lan_messenger\\build_exe.cmd
-Gera dist\\LANMessenger.exe (onefile, sem console).
+"""Build do app: a partir da RAIZ do projeto rode  lan_messenger\\build_exe.cmd
+Gera dist\\LANMessenger\\ (onedir, sem console e sem extração em %TEMP%).
 """
 import os
 import re
@@ -82,12 +82,19 @@ pyz = PYZ(a.pure)
 exe = EXE(
     pyz,
     a.scripts,
-    a.binaries,
-    a.datas,
     [],
+    exclude_binaries=True,
     name="LANMessenger",
     console=False,
     disable_windowed_traceback=False,
     icon=os.path.join(ROOT, "lan_messenger", "assets", "app.ico"),
     version=_exe_version(),
+)
+coll = COLLECT(
+    exe,
+    a.binaries,
+    a.datas,
+    strip=False,
+    upx=True,
+    name="LANMessenger",
 )
