@@ -11,6 +11,19 @@ from . import app_gui
 
 
 def main() -> None:
+    searchable = {
+        "TI": [
+            ("10.0.0.1", {"display": "Álvaro"}),
+            ("10.0.0.2", {"display": "Bruna"}),
+        ],
+        "RH": [("10.0.0.3", {"display": "Ana"})],
+    }
+    assert app_gui.first_group_contact(searchable, "TI", "a") == "10.0.0.1"
+    assert app_gui.first_group_contact(searchable, "TI", "B") == "10.0.0.2"
+    assert app_gui.first_group_contact(searchable, "TI", "z") == ""
+    assert app_gui.first_group_contact(searchable, "RH", "a") == "10.0.0.3"
+    print("OK digitação no grupo encontra primeiro contato pela inicial")
+
     groups_a = {
         "TI": [("10.0.0.1", {"status": "online"})],
         "RH": [("10.0.0.2", {"status": "offline"})],
