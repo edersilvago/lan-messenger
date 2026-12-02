@@ -1,6 +1,17 @@
 # Histórico de versões
 
-Versão atual: **v1.53**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.54**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.54 — campo de pesquisa de contatos
+- Um campo de pesquisa ocupa o espaço entre os atalhos e a lista principal.
+- A lista filtra contatos pelo nome a cada tecla, sem exigir Enter.
+- A comparação aceita qualquer trecho e ignora maiúsculas, minúsculas e acentos.
+- Somente grupos com contatos correspondentes permanecem visíveis.
+- A pesquisa mostra “Nenhum contato encontrado.” quando não há resultado.
+- Ao clicar no contato para conversar, o campo limpa e a lista volta completa.
+- A navegação por inicial da v1.53 foi substituída pelo filtro visível.
+- Protocolo P2P, SQLite, mensagens, notificações, transferências e regras de
+  negócio permanecem inalterados.
 
 ## v1.53 — navegação de contatos pela inicial
 - Após selecionar um grupo, digitar uma letra destaca o primeiro contato

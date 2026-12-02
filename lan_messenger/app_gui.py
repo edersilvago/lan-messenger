@@ -134,8 +134,8 @@ avisa os colegas na hora (não espera o timeout).
 (sistema, processador, RAM, disco).
 - Clicar no nome do grupo seleciona; F2 renomeia. Menu do grupo também
 oferece renomear, criar, apagar e mover.
-- Com um grupo selecionado, digite uma letra para destacar e mostrar o
-primeiro contato cujo nome começa por ela.
+- Digite parte do nome em "Pesquisar contato..." para filtrar a lista.
+Ao clicar no contato para conversar, a pesquisa limpa e a lista volta completa.
 - Configurações dos Grupos: Exportar/Importar salva ou carrega a organização
 (apelidos, ocultos, personalizados, ordem e vínculos) em JSON.
 
@@ -306,6 +306,8 @@ texto viram emoji após envio (sem alterar URLs).
   mouse no Windows; status escolhido manualmente continua preservado.
 - v1.53: digitar uma letra com um grupo selecionado destaca e mostra o
   primeiro contato desse grupo cujo nome começa pela letra.
+- v1.54: campo de pesquisa filtra contatos pelo nome durante a digitação e
+  limpa automaticamente ao clicar no contato para conversar.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:

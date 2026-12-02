@@ -414,6 +414,8 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
   para Disponível; Ausente e Ocupado manuais não mudam automaticamente.
 - v1.53: ao selecionar um grupo e digitar uma letra, a lista destaca e mostra
   o primeiro contato cujo nome começa por essa letra.
+- v1.54: um campo abaixo dos atalhos filtra contatos pelo nome enquanto a
+  pessoa digita e limpa automaticamente ao abrir a conversa.
 
 ## Limites do P2P puro (por arquitetura, não por falta)
 
