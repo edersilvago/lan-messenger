@@ -11,6 +11,13 @@ from . import app_gui, discovery, profile
 
 
 def main() -> None:
+    # 0. ausência automática volta ao detectar atividade; manual permanece
+    assert app_gui.automatic_presence_status("online", False, 600, 5) == "away"
+    assert app_gui.automatic_presence_status("away", False, 1, 5) == "online"
+    assert app_gui.automatic_presence_status("away", True, 1, 5) == "away"
+    assert app_gui.automatic_presence_status("busy", True, 600, 5) == "busy"
+    print("OK ausência automática acompanha inatividade real")
+
     # 1. status_msg viaja no beacon e é guardada
     d = discovery.Discovery(name="X", user="x", udp_port=50989, ranges=[],
                             networks_file=":mem-s:")

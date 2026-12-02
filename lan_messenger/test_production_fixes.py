@@ -152,7 +152,8 @@ def main() -> None:
         app._group_window_for = lambda _ip: None
         app.peer_label = lambda _ip: "Ana"
         app.selected_info = lambda _ip: {"display": "Ana", "status": "online"}
-        app.touch = lambda: None
+        app.touches = 0
+        app.touch = lambda: setattr(app, "touches", app.touches + 1)
         app._in_tray = False
         app.tray = None
         app.opened = []
@@ -174,6 +175,7 @@ def main() -> None:
     app_gui.App._on_msg(fresh, {"id": "m2", "text": "nova"}, "10.0.0.2")
     calls = fresh.chat_windows["10.0.0.2"].calls
     assert len(calls) == 1 and calls[0][1]["append_history"] is False, calls
+    assert fresh.touches == 0, "mensagem recebida não é atividade do usuário"
     print("OK reentrega e primeira abertura não duplicam mensagem")
 
     minimized = make_app(True, behavior="minimize")
