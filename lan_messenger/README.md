@@ -416,6 +416,8 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
   o primeiro contato cujo nome começa por essa letra.
 - v1.54: um campo abaixo dos atalhos filtra contatos pelo nome enquanto a
   pessoa digita e limpa automaticamente ao abrir a conversa.
+- v1.55: o instalador grava as dependências na pasta permanente do aplicativo,
+  evitando falhas de carregamento de DLL na pasta temporária `_MEI`.
 
 ## Limites do P2P puro (por arquitetura, não por falta)
 

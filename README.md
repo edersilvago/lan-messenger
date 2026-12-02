@@ -49,6 +49,7 @@ Compatível com Windows 7 SP1 / 8 / 8.1 / 10 / 11 (64 bits), com instaladores de
 - **Ausência automática reversível**: o status volta para Disponível quando teclado ou mouse do computador detecta atividade; estados manuais permanecem intactos (v1.52).
 - **Navegação por inicial**: selecione um grupo e digite uma letra para ir ao primeiro contato cujo nome começa por ela (v1.53).
 - **Pesquisa de contatos**: digite parte do nome no campo abaixo dos atalhos para filtrar a lista; o campo limpa ao abrir a conversa (v1.54).
+- **Instalação sem extração temporária**: dependências ficam na pasta do aplicativo, evitando falhas ao carregar `python313.dll` em `_MEI` (v1.55).
 - **Mensagem para contato offline**: a mensagem fica na fila local e sai sozinha quando o colega aparece online (marca `(pendente)` vira tique) - o remetente precisa estar com o app aberto (v1.29).
 - **Log de erros**: falhas internas vão para `%APPDATA%\LANMessenger\logs\crash.log` com data, hora e traceback; aviso no rodapé e botão para abrir a pasta (v1.28).
 - **Instaladores versionados**: Inno Setup gera `Setup_LANMessenger_win10_11_vX.Y.exe` e `Setup_LANMessenger_win7_81_vX.Y.exe` com firewall e desinstalação completos.

@@ -1,6 +1,16 @@
 # Histórico de versões
 
-Versão atual: **v1.54**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.55**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.55 — instalação sem falha de DLL temporária
+- O aplicativo deixa de extrair `python313.dll` e dependências em `_MEI`.
+- Executável e bibliotecas ficam na pasta permanente de instalação.
+- A inicialização não depende mais do carregamento de DLLs pelo `%TEMP%`.
+- O erro “Failed to load Python DLL” durante a conclusão foi eliminado.
+- A mudança vale para os pacotes Windows 10/11 e Windows 7/8.1.
+- Autostart, atualização, firewall e caminho de `LANMessenger.exe` permanecem.
+- Protocolo P2P, SQLite, mensagens, notificações e transferências permanecem
+  inalterados.
 
 ## v1.54 — campo de pesquisa de contatos
 - Um campo de pesquisa ocupa o espaço entre os atalhos e a lista principal.

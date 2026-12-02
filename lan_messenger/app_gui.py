@@ -308,6 +308,8 @@ texto viram emoji após envio (sem alterar URLs).
   primeiro contato desse grupo cujo nome começa pela letra.
 - v1.54: campo de pesquisa filtra contatos pelo nome durante a digitação e
   limpa automaticamente ao clicar no contato para conversar.
+- v1.55: executável e dependências são instalados em pasta permanente, sem
+  extração `_MEI` no temporário que podia falhar ao carregar a DLL do Python.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
