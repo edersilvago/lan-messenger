@@ -1,6 +1,15 @@
 # Histórico de versões
 
-Versão atual: **v1.51**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.52**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.52 — retorno automático para Disponível
+- A inatividade usa o último evento global de teclado ou mouse do Windows.
+- Após atividade no computador, Ausente automático volta para Disponível.
+- Cliques e teclas dentro do LAN Messenger também restauram imediatamente.
+- Receber uma mensagem não é mais contado como atividade do usuário.
+- Ausente e Ocupado definidos manualmente continuam até o usuário alterá-los.
+- Protocolo P2P, SQLite, mensagens, notificações, transferências e regras de
+  negócio permanecem inalterados.
 
 ## v1.51 — lista de contatos sem piscar
 - A lista não destrói mais todos os grupos e contatos quando sua estrutura muda.

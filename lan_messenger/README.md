@@ -410,6 +410,8 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
   registra no perfil do usuário original e o app corrige caminhos antigos.
 - v1.51: a lista reaproveita grupos e contatos durante reorganizações;
   mover contatos não apaga mais toda a área até a reconstrução terminar.
+- v1.52: ausência automática acompanha a atividade global do Windows e volta
+  para Disponível; Ausente e Ocupado manuais não mudam automaticamente.
 
 ## Limites do P2P puro (por arquitetura, não por falta)
 

@@ -300,6 +300,8 @@ texto viram emoji após envio (sem alterar URLs).
   registra no usuário correto e o app repara entradas ausentes ou antigas.
 - v1.51: lista principal reaproveita linhas ao mover contatos ou alterar
   grupos, eliminando o quadro vazio e a piscada durante a reorganização.
+- v1.52: ausência automática volta para Disponível ao detectar teclado ou
+  mouse no Windows; status escolhido manualmente continua preservado.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
