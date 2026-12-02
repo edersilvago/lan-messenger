@@ -55,6 +55,7 @@ ACK_TIMEOUT = 8.0          # maior p/ atravessar VPN
 HELLO_ROUNDS = 3           # beacons rápidos ao abrir (encontro imediato)
 BEACON_PACE_EVERY = 24     # pacotes unicast por rajada (evita flood na VPN)
 BEACON_PACE_PAUSE = 0.005  # pausa entre rajadas (espalha o envio)
+BEACON_FULL_SCAN_EVERY = 30  # varredura completa de todas as faixas a cada 30 beacons
 
 NETWORKS_FILE = str(__import__("pathlib").Path(__file__).with_name("networks.json"))
 PEERS_CACHE_FILE = str(APP_DATA / "peers_cache.json")

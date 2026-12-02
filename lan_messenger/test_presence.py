@@ -57,7 +57,17 @@ def main() -> None:
     alvos_periodico = d._beacon_targets(full_scan=False)
     assert alvos_periodico == ["10.9.9.9"], alvos_periodico
     alvos_todos = d._beacon_targets(full_scan=True)
-    assert alvos_todos == ["10.9.9.9"], alvos_todos  # sem ranges cadastrados
+    assert alvos_todos == [], alvos_todos  # sem ranges cadastrados: nada a varrer
+
+    # 7. com ranges cadastrados, beacon periódico ignora a faixa e usa só peers.
+    d2 = discovery.Discovery(name="Y", user="y", udp_port=50992,
+                             ranges=["10.0.0.1-10.0.0.10"],
+                             networks_file=":mem-p2:")
+    d2._on_datagram(_json.dumps(on).encode("utf-8"), "10.9.9.9")
+    per = d2._beacon_targets(full_scan=False)
+    assert per == ["10.9.9.9"], per  # não varre os 10 IPs da faixa
+    todos = d2._beacon_targets(full_scan=True)
+    assert "10.0.0.1" in todos and "10.0.0.10" in todos, todos
     print("OK timeout 60s + beacon rápido")
     print("TESTE PRESENCE: PASSOU")
 

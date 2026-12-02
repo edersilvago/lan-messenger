@@ -35,6 +35,7 @@ class Discovery:
             ranges = networks.load_ranges(self.networks_file, networks.DEFAULT_RANGES)
         self._ranges: list[str] = list(ranges)
         self._targets: list[str] = networks.expand_all(self._ranges)
+        self._full_scan_round: int = 0
         self.status = "online"
         self.display = display or self.name
         self.dept = dept or "Geral"
@@ -372,6 +373,18 @@ class Discovery:
         with self._lock:
             return list(self._targets)
 
+    def _beacon_targets(self, full_scan: bool) -> list[str]:
+        """IPs alvo do beacon deste ciclo.
+
+        - full_scan=True: todas as faixas (descoberta inicial/periódica rara).
+        - full_scan=False: somente peers já conhecidos (presença rápida,
+          não varre toda a faixa e não enche a VPN de pacotes inúteis).
+        """
+        with self._lock:
+            if full_scan:
+                return list(self._targets)
+            return [ip for ip in self._peers]
+
     def _beacon_msg(self) -> bytes:
         with self._lock:
             name, user, status = self.name, self.user, self.status
@@ -438,10 +451,13 @@ class Discovery:
                         sent_ok += 1
                     except OSError:
                         sent_err += 1
-                    # 2. unicast dirigido p/ cada IP das faixas (atravessa VPN).
-                    #    Envio ritmado: rajadas curtas p/ não sofrer flood/drop.
-                    n = 0
-                    for ip in self._targets_snapshot():
+                    # 2. unicast dirigido. Na varredura completa atinge todas as
+                    #    faixas; nos ciclos normais atinge apenas peers conhecidos,
+                    #    evitando encher a VPN de pacotes para IPs que nunca
+                    #    responderam.
+                    full_scan = (self._full_scan_round % config.BEACON_FULL_SCAN_EVERY == 0)
+                    self._full_scan_round += 1
+                    for ip in self._beacon_targets(full_scan=full_scan):
                         try:
                             sock.sendto(msg, (ip, self.send_port))
                             sent_ok += 1
