@@ -122,6 +122,12 @@ def main() -> None:
         script = (base / name).read_text(encoding="utf-8")
         assert "CloseApplications=no" in script, name
         assert "'/T /F /IM {#MyAppExe}'" in script, name
+        assert "recursesubdirs createallsubdirs" in script, name
+    for name in ("LANMessenger.spec", "LANMessenger_win7.spec"):
+        spec = (base / name).read_text(encoding="utf-8")
+        assert "exclude_binaries=True" in spec, name
+        assert "COLLECT(" in spec, name
+    print("OK executáveis usam pasta permanente sem extração _MEI")
     print("OK instaladores evitam diálogo e encerram toda a árvore do app")
 
     print("TESTE UPDATES: PASSOU")
