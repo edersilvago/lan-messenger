@@ -1,6 +1,16 @@
 # Histórico de versões
 
-Versão atual: **v1.52**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.53**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.53 — navegação de contatos pela inicial
+- Após selecionar um grupo, digitar uma letra destaca o primeiro contato
+  cujo nome começa por ela.
+- A busca ignora maiúsculas, minúsculas e acentos.
+- Grupos recolhidos abrem automaticamente para mostrar o contato encontrado.
+- A lista rola somente quando o contato está fora da área visível.
+- Digitação em campos de texto não aciona a navegação da lista.
+- Protocolo P2P, SQLite, mensagens, notificações, transferências e regras de
+  negócio permanecem inalterados.
 
 ## v1.52 — retorno automático para Disponível
 - A inatividade usa o último evento global de teclado ou mouse do Windows.

@@ -134,6 +134,8 @@ avisa os colegas na hora (não espera o timeout).
 (sistema, processador, RAM, disco).
 - Clicar no nome do grupo seleciona; F2 renomeia. Menu do grupo também
 oferece renomear, criar, apagar e mover.
+- Com um grupo selecionado, digite uma letra para destacar e mostrar o
+primeiro contato cujo nome começa por ela.
 - Configurações dos Grupos: Exportar/Importar salva ou carrega a organização
 (apelidos, ocultos, personalizados, ordem e vínculos) em JSON.
 
@@ -302,6 +304,8 @@ texto viram emoji após envio (sem alterar URLs).
   grupos, eliminando o quadro vazio e a piscada durante a reorganização.
 - v1.52: ausência automática volta para Disponível ao detectar teclado ou
   mouse no Windows; status escolhido manualmente continua preservado.
+- v1.53: digitar uma letra com um grupo selecionado destaca e mostra o
+  primeiro contato desse grupo cujo nome começa pela letra.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:

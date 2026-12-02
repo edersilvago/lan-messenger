@@ -412,6 +412,8 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
   mover contatos não apaga mais toda a área até a reconstrução terminar.
 - v1.52: ausência automática acompanha a atividade global do Windows e volta
   para Disponível; Ausente e Ocupado manuais não mudam automaticamente.
+- v1.53: ao selecionar um grupo e digitar uma letra, a lista destaca e mostra
+  o primeiro contato cujo nome começa por essa letra.
 
 ## Limites do P2P puro (por arquitetura, não por falta)
 
