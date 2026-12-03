@@ -426,6 +426,7 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
 - v1.59: tela única de massa de qualquer lugar (grupo, contato, menu principal); a flag do grupo marca todos os membros e os offline aparecem para envio.
 - v1.60: tela de massa organizada — grupos sem membros online são ocultados quando “Incluir usuários offline” está desmarcado, evitando grupos vazios com “(0)” e deixando a lista sempre limpa.
 - v1.61: Ctrl+V na conversa cola texto de Word/Excel/Notepad/navegador como texto; apenas prints de tela (sem texto) viram imagem.
+- v1.62: correção crítica de rede — o beacon periódico não envia mais unicast para colegas (apenas broadcast local), eliminando tráfego UDP que derrubava a VPN e a internet em redes com muitos clientes.
   a mensagem fica na fila local e é entregue quando o contato voltar online.
 
 ## Limites do P2P puro (por arquitetura, não por falta)

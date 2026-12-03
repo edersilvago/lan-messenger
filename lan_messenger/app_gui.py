@@ -324,6 +324,9 @@ texto viram emoji após envio (sem alterar URLs).
 - v1.61: Ctrl+V na conversa cola texto da área de transferência (Word, Excel,
   Notepad, navegador etc.) como texto da mensagem; apenas prints de tela (sem
   texto no clipboard) viram imagem/PNG.
+- v1.62: correção crítica de rede — o beacon periódico não envia mais unicast
+  para colegas (apenas broadcast local), eliminando tráfego UDP que derrubava
+  a VPN e a internet em redes com muitos clientes.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:

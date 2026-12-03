@@ -1,6 +1,13 @@
 # Histórico de versões
 
-Versão atual: **v1.61**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.62**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.62 — correção crítica de rede (beacon na VPN)
+- O beacon periódico NÃO envia mais unicast para colegas (apenas broadcast local).
+- Isso elimina o tráfego UDP desnecessário que derrubava a VPN e a internet em redes com muitos clientes.
+- O encontro inicial ao abrir o app continua imediato (varredura completa das faixas a cada ~2 minutos).
+- Cada cliente continua anunciando seu próprio beacon; os demais recebem normalmente.
+- Protocolo P2P, SQLite, mensagens, notificações, transferências e regras de negócio permanecem inalterados.
 
 ## v1.61 — colar texto como texto na conversa
 - Ctrl+V na janela de conversa cola texto da área de transferência (Word, Excel, Notepad, navegador etc.) como texto da mensagem.

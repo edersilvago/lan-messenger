@@ -55,17 +55,18 @@ def main() -> None:
     #    varredura completa é exceção, não regra, p/ não sobrecarregar VPN.
     d._on_datagram(_json.dumps(on).encode("utf-8"), "10.9.9.9")
     alvos_periodico = d._beacon_targets(full_scan=False)
-    assert alvos_periodico == ["10.9.9.9"], alvos_periodico
+    assert alvos_periodico == [], alvos_periodico  # nenhum unicast periódico
     alvos_todos = d._beacon_targets(full_scan=True)
     assert alvos_todos == [], alvos_todos  # sem ranges cadastrados: nada a varrer
 
-    # 7. com ranges cadastrados, beacon periódico ignora a faixa e usa só peers.
+    # 7. com ranges cadastrados, beacon periódico ignora a faixa e não envia
+    #    unicast para nenhum peer (apenas broadcast local).
     d2 = discovery.Discovery(name="Y", user="y", udp_port=50992,
                              ranges=["10.0.0.1-10.0.0.10"],
                              networks_file=":mem-p2:")
     d2._on_datagram(_json.dumps(on).encode("utf-8"), "10.9.9.9")
     per = d2._beacon_targets(full_scan=False)
-    assert per == ["10.9.9.9"], per  # não varre os 10 IPs da faixa
+    assert per == [], per  # nenhum unicast periódico nem com ranges
     todos = d2._beacon_targets(full_scan=True)
     assert "10.0.0.1" in todos and "10.0.0.10" in todos, todos
     print("OK timeout 60s + beacon rápido")
