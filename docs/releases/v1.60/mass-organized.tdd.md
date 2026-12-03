@@ -29,3 +29,13 @@ O teste focal passou no Python 3.13 e no Python 3.8.
 
 - Python 3.13.15: 31 suítes passaram.
 - Python 3.8.10: 31 suítes passaram.
+- Build moderno (Python 3.13 + PyInstaller 6.22.3) iniciado sem `_MEI`; versão `1.60`.
+- Build legado (Python 3.8 + PyInstaller 5.13.2) iniciado sem `_MEI`; versão `1.60`.
+- Inno Setup 6.7.3 compilou os dois instaladores.
+
+SHA-256:
+
+```text
+DA1649FE485F9AE165A9A4ED69F2B34221CEE660602AAA87E097105D7C946C51  Setup_LANMessenger_win10_11_v1.60.exe
+5F7C282C22A6E853B7AC61B8AFC8752372D5A3383FB97A50AC39BC1B78BD0D5A  Setup_LANMessenger_win7_81_v1.60.exe
+```
