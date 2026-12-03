@@ -377,13 +377,13 @@ class Discovery:
         """IPs alvo do beacon deste ciclo.
 
         - full_scan=True: todas as faixas (descoberta inicial/periódica rara).
-        - full_scan=False: somente peers já conhecidos (presença rápida,
-          não varre toda a faixa e não enche a VPN de pacotes inúteis).
+        - full_scan=False: nenhum (presença mantida pelos beacons dos
+          próprios colegas; não enche a VPN de pacotes periódicos).
         """
         with self._lock:
             if full_scan:
                 return list(self._targets)
-            return [ip for ip in self._peers]
+            return []
 
     def _beacon_msg(self) -> bytes:
         with self._lock:
