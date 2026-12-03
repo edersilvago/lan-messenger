@@ -85,6 +85,25 @@ def main() -> None:
     assert mass_app._mass_vars["u:10.0.0.1"].get() is False
     assert mass_app._mass_vars["u:10.0.0.2"].get() is True
     print("OK seletor Todos/Nenhum/Online/Offline da massa")
+
+    # flag do grupo marca/desmarca todos os membros do grupo
+    mass_app._mass_member_vars = {
+        "Geral": [
+            mass_app._mass_vars["u:10.0.0.1"],
+            mass_app._mass_vars["u:10.0.0.2"],
+        ],
+    }
+    mass_app._mass_toggle_group = app_gui.App._mass_toggle_group.__get__(
+        mass_app, app_gui.App)
+    mass_app._mass_vars["Geral"] = tk.BooleanVar(value=True)
+    mass_app._mass_toggle_group("Geral")
+    assert mass_app._mass_vars["u:10.0.0.1"].get() is True
+    assert mass_app._mass_vars["u:10.0.0.2"].get() is True
+    mass_app._mass_vars["Geral"].set(False)
+    mass_app._mass_toggle_group("Geral")
+    assert mass_app._mass_vars["u:10.0.0.1"].get() is False
+    assert mass_app._mass_vars["u:10.0.0.2"].get() is False
+    print("OK flag do grupo marca e desmarca todos os membros")
     print("OK pesquisa filtra contatos por nome durante a digitação")
 
     groups_a = {

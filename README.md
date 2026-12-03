@@ -53,6 +53,7 @@ Compatível com Windows 7 SP1 / 8 / 8.1 / 10 / 11 (64 bits), com instaladores de
 - **Menos tráfego na VPN**: o beacon periódico anuncia somente para colegas já conhecidos; a varredura completa de todas as faixas ocorre apenas a cada ~2 minutos (v1.56).
 - **Envio em massa para offline**: checkbox “Incluir usuários offline” na tela de mensagem em massa; a mensagem fica na fila local e é entregue quando o contato voltar (v1.57).
 - **Tela de massa redesignada**: texto à esquerda, destinatários à direita com botão “Selecionar” (Todos / Nenhum / Online / Offline), igual ao Softros (v1.58).
+- **Tela única de massa**: a mesma tela é usada de qualquer lugar (grupo, contato, menu principal); a flag do grupo marca todos os membros e os offline aparecem para envio (v1.59).
 - **Mensagem para contato offline**: a mensagem fica na fila local e sai sozinha quando o colega aparece online (marca `(pendente)` vira tique) - o remetente precisa estar com o app aberto (v1.29).
 - **Log de erros**: falhas internas vão para `%APPDATA%\LANMessenger\logs\crash.log` com data, hora e traceback; aviso no rodapé e botão para abrir a pasta (v1.28).
 - **Instaladores versionados**: Inno Setup gera `Setup_LANMessenger_win10_11_vX.Y.exe` e `Setup_LANMessenger_win7_81_vX.Y.exe` com firewall e desinstalação completos.

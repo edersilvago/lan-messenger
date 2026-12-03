@@ -423,6 +423,7 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
   reduzindo muito o tráfego de UDP na VPN com muitos clientes.
 - v1.57: mensagem em massa ganha checkbox “Incluir usuários offline”;
 - v1.58: tela de massa redesignada com texto à esquerda e destinatários à direita, mais botão “Selecionar” com opções Todos / Nenhum / Online / Offline.
+- v1.59: tela única de massa de qualquer lugar (grupo, contato, menu principal); a flag do grupo marca todos os membros e os offline aparecem para envio.
   a mensagem fica na fila local e é entregue quando o contato voltar online.
 
 ## Limites do P2P puro (por arquitetura, não por falta)

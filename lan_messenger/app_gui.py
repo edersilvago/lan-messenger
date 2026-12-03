@@ -316,6 +316,8 @@ texto viram emoji após envio (sem alterar URLs).
   offline; a mensagem fica na fila e é entregue quando eles voltam online.
 - v1.58: tela de massa com texto à esquerda e destinatários à direita, mais
   botão “Selecionar” (Todos / Nenhum / Online / Offline).
+- v1.59: tela única de massa de qualquer lugar (grupo, contato, menu principal);
+  a flag do grupo marca todos os membros e os offline aparecem para envio.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -2999,12 +3001,7 @@ class App:
         if dept not in groups:
             messagebox.showinfo("Grupo", f"Grupo '{dept}' sem membros online.")
             return
-
-        def send(ips: list[str], text: str) -> dict[str, str]:
-            return chat.send_broadcast(
-                ips, text, from_name=self.profile.effective_display(),
-                from_user=config.my_user(), key=self.key)
-        mass.open_mass_dialog(self.root, groups, send, preselect=[dept])
+        self.mass_dialog(preselect_dept=dept)
 
     def open_group_chat(self, dept: str) -> None:
         """Start Group Conversation: janela persistente com fan-out."""
@@ -4178,7 +4175,7 @@ class App:
         ctk.CTkButton(bot, text="Cancelar", width=80,
                       command=win.destroy).pack(side="right", padx=4)
 
-    def mass_dialog(self) -> None:
+    def mass_dialog(self, preselect_dept: str = "") -> None:
         """Enviar Mensagem em Massa: texto à esquerda, destinatários à direita."""
         win = ctk.CTkToplevel(self.root)
         win.title("Enviar Mensagem em Massa")
@@ -4280,6 +4277,8 @@ class App:
                 anchor="w").pack(fill="x", padx=4, pady=8)
             self._mass_send_btn.configure(state="disabled")
             return
+        self._mass_member_boxes: dict[str, object] = {}
+        self._mass_member_vars: dict[str, list[tk.BooleanVar]] = {}
         for dept, members in groups.items():
             var = tk.BooleanVar(value=False)
             self._mass_vars[dept] = var
@@ -4287,19 +4286,43 @@ class App:
             head.pack(fill="x", pady=(4, 0))
             ctk.CTkCheckBox(
                 head, text=f"{dept} ({len(members)})", variable=var,
-                font=ctk.CTkFont(weight="bold")).pack(side="left")
+                font=ctk.CTkFont(weight="bold"),
+                command=lambda d=dept: self._mass_toggle_group(d)).pack(side="left")
             box = ctk.CTkFrame(self._mass_body, fg_color="transparent")
             box.pack(fill="x", padx=24)
+            member_vars: list[tk.BooleanVar] = []
             for ip, info in members:
                 uvar = tk.BooleanVar(value=False)
                 self._mass_vars[f"u:{ip}"] = uvar
+                member_vars.append(uvar)
                 mark = roster.STATUS_ICON.get(info.get("status", "online"), "?")
                 ctk.CTkCheckBox(
                     box, text=f"{mark} {roster.label_of(info)}".rstrip(),
-                    variable=uvar).pack(fill="x", padx=4)
+                    variable=uvar,
+                    command=lambda d=dept: self._mass_on_member_change(d)
+                ).pack(fill="x", padx=4)
+            self._mass_member_boxes[dept] = box
+            self._mass_member_vars[dept] = member_vars
         self._mass_send_btn.configure(state="normal")
         self._mass_send_btn.configure(
             command=lambda: self._mass_send_confirmed(self._mass_win))
+        if preselect_dept and preselect_dept in groups:
+            self._mass_vars[preselect_dept].set(True)
+            self._mass_toggle_group(preselect_dept)
+
+    def _mass_toggle_group(self, dept: str) -> None:
+        """Marca/desmarca todos os membros do grupo ao clicar na flag dele."""
+        value = bool(self._mass_vars[dept].get())
+        for var in self._mass_member_vars.get(dept, []):
+            var.set(value)
+
+    def _mass_on_member_change(self, dept: str) -> None:
+        """Atualiza a flag do grupo conforme membros são marcados/desmarcados."""
+        member_vars = self._mass_member_vars.get(dept, [])
+        if not member_vars:
+            return
+        any_marked = any(bool(v.get()) for v in member_vars)
+        self._mass_vars[dept].set(any_marked)
 
     def _mass_send_confirmed(self, win: tk.Misc) -> None:
         selected = [k[2:] for k, v in self._mass_vars.items()
