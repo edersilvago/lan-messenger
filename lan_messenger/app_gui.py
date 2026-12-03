@@ -321,6 +321,9 @@ texto viram emoji após envio (sem alterar URLs).
 - v1.60: tela de massa organizada — grupos sem membros online são ocultados
   quando “Incluir usuários offline” está desmarcado, evitando grupos vazios
   com “(0)” e deixando a lista sempre limpa.
+- v1.61: Ctrl+V na conversa cola texto da área de transferência (Word, Excel,
+  Notepad, navegador etc.) como texto da mensagem; apenas prints de tela (sem
+  texto no clipboard) viram imagem/PNG.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -1648,7 +1651,18 @@ class ChatWindow:
         return None
 
     def _on_paste(self, _event=None) -> str | None:
-        """Ctrl+V: se houver print/imagem na área de transferência, envia como PNG."""
+        """Ctrl+V: cola texto da área de transferência; só vira imagem se não houver texto."""
+        # Texto tem prioridade: cola como mensagem mesmo (Word, Excel,
+        # Notepad, navegador etc.) em vez de salvar como print/imagem.
+        try:
+            text = self.entry.clipboard_get()
+        except (tk.TclError, AttributeError):
+            text = ""
+        if isinstance(text, str) and text.strip():
+            self.entry.insert("insert", text)
+            self.entry.see("insert")
+            return "break"
+        # Sem texto: tenta imagem (print de tela) como antes.
         try:
             from PIL import ImageGrab, Image
             data = ImageGrab.grabclipboard()

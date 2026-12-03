@@ -1,6 +1,11 @@
 # Histórico de versões
 
-Versão atual: **v1.60**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.61**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.61 — colar texto como texto na conversa
+- Ctrl+V na janela de conversa cola texto da área de transferência (Word, Excel, Notepad, navegador etc.) como texto da mensagem.
+- Apenas quando não há texto no clipboard (ex.: print de tela) o conteúdo vira imagem/PNG.
+- Protocolo P2P, SQLite, mensagens, notificações, transferências e regras de negócio permanecem inalterados.
 
 ## v1.60 — tela de massa organizada
 - Quando “Incluir usuários offline” está desmarcado, grupos sem membros online são ocultados, evitando grupos vazios com “(0)” e deixando a lista sempre limpa.

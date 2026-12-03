@@ -114,6 +114,34 @@ def main() -> None:
     assert mass_app._mass_vars["u:10.0.0.1"].get() is False
     assert mass_app._mass_vars["u:10.0.0.2"].get() is False
     print("OK flag do grupo marca e desmarca todos os membros")
+
+    # colar texto do Word/Excel/Notepad/navegador cola como texto, não como print
+    class FakeEntry:
+        def __init__(self, clipboard_text=""):
+            self._clipboard = clipboard_text
+            self.inserted = ""
+
+        def clipboard_get(self):
+            return self._clipboard
+
+        def insert(self, _index, text):
+            self.inserted = text
+
+        def see(self, _index):
+            pass
+
+    paste_app = SimpleNamespace(entry=FakeEntry("texto copiado do Word"))
+    result = app_gui.ChatWindow._on_paste.__get__(paste_app, app_gui.ChatWindow)()
+    assert paste_app.entry.inserted == "texto copiado do Word", paste_app.entry.inserted
+    assert result == "break", result
+    print("OK colar texto da area de transferencia cola como texto")
+
+    # sem texto no clipboard: nao quebra (imagem tratada por outro caminho)
+    paste_app2 = SimpleNamespace(entry=FakeEntry(""))
+    result2 = app_gui.ChatWindow._on_paste.__get__(paste_app2, app_gui.ChatWindow)()
+    assert paste_app2.entry.inserted == ""
+    assert result2 is None, result2
+    print("OK colar sem texto nao insere nada")
     print("OK pesquisa filtra contatos por nome durante a digitação")
 
     groups_a = {
