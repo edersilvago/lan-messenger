@@ -473,6 +473,9 @@ class Discovery:
                 sent_ok, sent_err = 0, 0
                 try:
                     msg = self._beacon_msg()
+                    ping_msg = json.dumps(
+                        protocol.make_ping(self.name, self.user)
+                    ).encode(config.ENCODING)
                     # 1. broadcast local (mesma sub-rede)
                     try:
                         sock.sendto(msg, (self.broadcast, self.send_port))
@@ -501,7 +504,7 @@ class Discovery:
                     ping_alvos = self._ping_periodico_alvos()
                     for ip in ping_alvos:
                         try:
-                            sock.sendto(msg, (ip, self.send_port))
+                            sock.sendto(ping_msg, (ip, self.send_port))
                             sent_ok += 1
                         except OSError:
                             sent_err += 1
