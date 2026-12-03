@@ -327,6 +327,8 @@ texto viram emoji após envio (sem alterar URLs).
 - v1.62: correção crítica de rede — o beacon periódico não envia mais unicast
   para colegas (apenas broadcast local), eliminando tráfego UDP que derrubava
   a VPN e a internet em redes com muitos clientes.
+- v1.63: ping periódico só para peers ausentes (sinal fraco), não envia mais
+  ping para todos os contatos, reduzindo ainda mais o tráfego na VPN.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:

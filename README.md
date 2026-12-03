@@ -57,6 +57,7 @@ Compatível com Windows 7 SP1 / 8 / 8.1 / 10 / 11 (64 bits), com instaladores de
 - **Tela de massa organizada**: grupos sem membros online são ocultados quando “Incluir usuários offline” está desmarcado, evitando grupos vazios com “(0)” e deixando a lista sempre limpa (v1.60).
 - **Colar texto como texto**: Ctrl+V na conversa cola texto de Word/Excel/Notepad/navegador; apenas prints de tela (sem texto) viram imagem (v1.61).
 - **Correção crítica de rede (beacon na VPN)**: o beacon periódico não envia mais unicast para colegas (apenas broadcast local), eliminando tráfego UDP que derrubava a VPN e a internet em redes com muitos clientes (v1.62).
+- **Ping periódico só para peers ausentes**: o app não envia mais ping para todos os contatos, só para quem não responde mais (sinal fraco), reduzindo ainda mais o tráfego na VPN (v1.63).
 - **Mensagem para contato offline**: a mensagem fica na fila local e sai sozinha quando o colega aparece online (marca `(pendente)` vira tique) - o remetente precisa estar com o app aberto (v1.29).
 - **Log de erros**: falhas internas vão para `%APPDATA%\LANMessenger\logs\crash.log` com data, hora e traceback; aviso no rodapé e botão para abrir a pasta (v1.28).
 - **Instaladores versionados**: Inno Setup gera `Setup_LANMessenger_win10_11_vX.Y.exe` e `Setup_LANMessenger_win7_81_vX.Y.exe` com firewall e desinstalação completos.

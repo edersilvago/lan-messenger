@@ -1,10 +1,11 @@
 # Histórico de versões
 
-Versão atual: **v1.62**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.63**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
 
-## v1.62 — correção crítica de rede (beacon na VPN)
+## v1.63 — correção crítica de rede (beacon e ping periódico na VPN)
 - O beacon periódico NÃO envia mais unicast para colegas (apenas broadcast local).
-- Isso elimina o tráfego UDP desnecessário que derrubava a VPN e a internet em redes com muitos clientes.
+- O ping periódico NÃO envia mais para todos os contatos, só para peers ausentes (sinal fraco).
+- Isso elimina praticamente todo o tráfego UDP periódico que derrubava a VPN e a internet em redes com muitos clientes.
 - O encontro inicial ao abrir o app continua imediato (varredura completa das faixas a cada ~2 minutos).
 - Cada cliente continua anunciando seu próprio beacon; os demais recebem normalmente.
 - Protocolo P2P, SQLite, mensagens, notificações, transferências e regras de negócio permanecem inalterados.
