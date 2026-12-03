@@ -84,6 +84,21 @@ Em outro PC da mesma rede (ou outra instância com `--add-peer`), o colega apare
 | [Histórico de versões](docs/HISTORICO-DE-VERSOES.md) | Changelog completo v1.0 → atual |
 | [Privacidade na rede](docs/PRIVACIDADE.md) | O que circula em claro e o que é selado |
 
+## Telas
+
+As telas abaixo mostram fluxo principal, configuração, VPN, perfil, conversa,
+mensagem em massa e ajuda. Os nomes dos usuários foram borrados.
+
+| Tela | Prévia |
+|---|---|
+| Janela principal | [![Janela principal](docs/images/janela-principal.png)](docs/images/janela-principal.png) |
+| Conversa | [![Conversa](docs/images/janela-conversa.png)](docs/images/janela-conversa.png) |
+| Mensagem em massa | [![Mensagem em massa](docs/images/janela-envio-massa.png)](docs/images/janela-envio-massa.png) |
+| Configurações | [![Configurações](docs/images/configuracoes.png)](docs/images/configuracoes.png) |
+| Faixas de rede VPN | [![Faixas de rede VPN](docs/images/faixa-rede.png)](docs/images/faixa-rede.png) |
+| Informações pessoais | [![Informações pessoais](docs/images/informacoes-pessoais.png)](docs/images/informacoes-pessoais.png) |
+| Ajuda | [![Ajuda](docs/images/ajuda.png)](docs/images/ajuda.png) |
+
 ## Portas
 
 | Serviço | Proto | Porta |

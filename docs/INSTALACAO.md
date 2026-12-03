@@ -31,7 +31,10 @@
 
 ## Duas redes unidas por VPN
 
-O broadcast limitado não atravessa roteador/VPN. O app resolve com **beacon unicast para cada IP das faixas** + broadcast dirigido; chat/arquivo (TCP direto) já cruzam a VPN se houver rota.
+O broadcast limitado não atravessa roteador/VPN. O app usa as faixas cadastradas
+para descoberta completa ocasional; ciclos normais usam apenas broadcast local,
+e o ping periódico tenta somente peers ausentes. Chat e arquivo usam TCP direto
+se houver rota entre as redes.
 
 1. Confirme ping entre as redes: `ping 192.168.30.10` a partir da `10.0.0.x` (e vice-versa).
 2. Em cada PC, tela **Rede (VPN)**: cadastre as duas faixas, ex.:
@@ -39,6 +42,30 @@ O broadcast limitado não atravessa roteador/VPN. O app resolve com **beacon uni
    - `192.168.30.1-192.168.30.254`
 3. Firewall **nos dois lados** (ver acima).
 4. UDP filtrado pelo túnel? Plano B: **+ IP manual** (ou `--add-peer`) + TCP direto — o app confirma presença por TCP a cada ~10s e a lista volta sozinha após queda de VPN.
+
+![Tela de faixas de rede VPN](images/faixa-rede.png)
+
+## Telas principais
+
+Os nomes exibidos nas capturas foram borrados.
+
+### Janela principal
+
+![Janela principal](images/janela-principal.png)
+
+### Conversa
+
+![Janela de conversa](images/janela-conversa.png)
+
+### Mensagem em massa
+
+![Envio de mensagem em massa](images/janela-envio-massa.png)
+
+### Configurações e perfil
+
+![Configurações](images/configuracoes.png)
+
+![Informações pessoais](images/informacoes-pessoais.png)
 
 ## Criptografia (opcional, recomendada)
 
