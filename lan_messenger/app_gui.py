@@ -314,6 +314,8 @@ texto viram emoji após envio (sem alterar URLs).
   a varredura completa de todas as faixas ocorre esporadicamente, aliviando a VPN.
 - v1.57: mensagem em massa inclui checkbox para enviar também a contatos
   offline; a mensagem fica na fila e é entregue quando eles voltam online.
+- v1.58: tela de massa com texto à esquerda e destinatários à direita, mais
+  botão “Selecionar” (Todos / Nenhum / Online / Offline).
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -4177,30 +4179,42 @@ class App:
                       command=win.destroy).pack(side="right", padx=4)
 
     def mass_dialog(self) -> None:
-        """Enviar Mensagem em Massa com checkboxes por grupo (tela clássica)."""
+        """Enviar Mensagem em Massa: texto à esquerda, destinatários à direita."""
         win = ctk.CTkToplevel(self.root)
         win.title("Enviar Mensagem em Massa")
-        win.geometry("420x220")
-        win.columnconfigure(0, weight=1)
+        win.geometry("900x560")
+        win.columnconfigure(0, weight=2)
+        win.columnconfigure(1, weight=1)
         win.rowconfigure(1, weight=1)
         win.bind("<Escape>", lambda _e: win.destroy(), add="+")
         ctk.CTkLabel(win, text="Texto da mensagem:", anchor="w").grid(
             row=0, column=0, sticky="ew", padx=8, pady=(8, 2))
-        self._mass_text = ctk.CTkTextbox(win, height=90)
+        top_right = ctk.CTkFrame(win, fg_color="transparent")
+        top_right.grid(row=0, column=1, sticky="e", padx=8, pady=(8, 2))
+        ctk.CTkLabel(top_right, text="Destinatários:", anchor="e").pack(
+            side="left", padx=(0, 4))
+        self._mass_select_menu = ctk.CTkOptionMenu(
+            top_right, values=["Selecionar", "Todos", "Nenhum", "Online", "Offline"],
+            width=110, command=self._mass_select_all)
+        self._mass_select_menu.pack(side="left")
+        self._mass_select_menu.set("Selecionar")
+        self._mass_text = ctk.CTkTextbox(win, height=200)
         self._mass_text.grid(row=1, column=0, sticky="nsew", padx=8, pady=(0, 4))
-        ctk.CTkLabel(win, text="Destinatários:", anchor="w").grid(
-            row=2, column=0, sticky="ew", padx=8, pady=(4, 2))
+        right = ctk.CTkFrame(win, fg_color="transparent")
+        right.grid(row=1, column=1, sticky="nsew", padx=8, pady=(0, 4))
+        right.columnconfigure(0, weight=1)
+        right.rowconfigure(1, weight=1)
         self._mass_include_offline = ctk.CTkCheckBox(
-            win, text="Incluir usuários offline (entregue quando voltar online)",
+            right, text="Incluir usuários offline (entregue quando voltar online)",
             command=self._mass_toggle_offline)
-        self._mass_include_offline.grid(row=2, column=0, sticky="e", padx=8, pady=(4, 2))
-        body = ctk.CTkScrollableFrame(win)
-        body.grid(row=3, column=0, sticky="nsew", padx=8, pady=4)
+        self._mass_include_offline.grid(row=0, column=0, sticky="ew", padx=4, pady=(0, 2))
+        body = ctk.CTkScrollableFrame(right)
+        body.grid(row=1, column=0, sticky="nsew", padx=4, pady=(0, 4))
         body.columnconfigure(0, weight=1)
         ctk.CTkLabel(body, text="Carregando grupos...", anchor="w").pack(
             fill="x", padx=4, pady=8)
         bot = ctk.CTkFrame(win, fg_color="transparent")
-        bot.grid(row=4, column=0, sticky="ew", padx=8, pady=(4, 8))
+        bot.grid(row=2, column=0, columnspan=2, sticky="ew", padx=8, pady=(4, 8))
         bot.columnconfigure(0, weight=1)
         self._mass_send_btn = ctk.CTkButton(
             bot, text="Enviar", width=90, state="disabled",
@@ -4208,9 +4222,6 @@ class App:
         self._mass_send_btn.pack(side="right")
         ctk.CTkButton(bot, text="Cancelar", width=90,
                       command=win.destroy).pack(side="right", padx=4)
-
-        win.columnconfigure(0, weight=1)
-        win.rowconfigure(3, weight=1)
 
         self._mass_win = win
         self._mass_body = body
@@ -4220,6 +4231,36 @@ class App:
 
     def _mass_toggle_offline(self) -> None:
         self._mass_load_groups()
+        self._mass_select_menu.set("Selecionar")
+
+    def _mass_select_all(self, mode: str) -> None:
+        """Todos / Nenhum / Online / Offline nos contatos visíveis."""
+        if mode == "Selecionar":
+            return
+        for key, var in self._mass_vars.items():
+            if not key.startswith("u:"):
+                continue
+            ip = key[2:]
+            info = self._mass_groups_get_info(ip)
+            if info is None:
+                continue
+            status = str(info.get("status", "online"))
+            if mode == "Todos":
+                var.set(True)
+            elif mode == "Nenhum":
+                var.set(False)
+            elif mode == "Online":
+                var.set(status == "online")
+            elif mode == "Offline":
+                var.set(status != "online")
+        self._mass_select_menu.set("Selecionar")
+
+    def _mass_groups_get_info(self, ip: str) -> dict | None:
+        for members in self._mass_groups.values():
+            for member_ip, info in members:
+                if member_ip == ip:
+                    return info
+        return None
 
     def _mass_load_groups(self) -> None:
         include_off = bool(self._mass_include_offline.get())

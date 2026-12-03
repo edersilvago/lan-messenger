@@ -1,6 +1,14 @@
 # Histórico de versões
 
-Versão atual: **v1.57**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.58**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.58 — tela de envio em massa redesignada
+- Texto da mensagem à esquerda, destinatários à direita com rolagem própria.
+- Botão “Selecionar” com opções Todos / Nenhum / Online / Offline para marcar
+  contatos rapidamente, igual ao Softros LAN Messenger.
+- Checkbox “Incluir usuários offline” mantido.
+- Protocolo P2P, SQLite, mensagens, notificações, transferências e regras de
+  negócio permanecem inalterados.
 
 ## v1.57 — envio em massa para usuários offline
 - Tela “Enviar Mensagem em Massa” ganha checkbox “Incluir usuários offline”.

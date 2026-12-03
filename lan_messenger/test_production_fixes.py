@@ -5,12 +5,15 @@ Roda: python -m lan_messenger.test_production_fixes
 from __future__ import annotations
 
 import ctypes
+import tkinter as tk
 from types import SimpleNamespace
 
 from . import app_gui
 
 
 def main() -> None:
+    _root = tk.Tk()
+    _root.withdraw()
     searchable = {
         "TI": [
             ("10.0.0.1", {"display": "Álvaro"}),
@@ -49,6 +52,39 @@ def main() -> None:
     ips_off = [ip for ip, _info in with_offline.get("Geral", [])]
     assert "10.0.0.2" in ips_off, ips_off
     print("OK massa pode incluir contatos offline")
+
+    # seletor Todos / Nenhum / Online / Offline da nova tela de massa
+    class _Menu:
+        def set(self, _value):
+            pass
+
+    mass_app = SimpleNamespace(
+        _mass_vars={
+            "u:10.0.0.1": tk.BooleanVar(value=False),
+            "u:10.0.0.2": tk.BooleanVar(value=False),
+        },
+        _mass_groups={"Geral": [
+            ("10.0.0.1", {"status": "online"}),
+            ("10.0.0.2", {"status": "offline"})]},
+        _mass_select_menu=_Menu(),
+    )
+    mass_app._mass_select_all = app_gui.App._mass_select_all.__get__(
+        mass_app, app_gui.App)
+    mass_app._mass_groups_get_info = app_gui.App._mass_groups_get_info.__get__(
+        mass_app, app_gui.App)
+    mass_app._mass_select_all("Todos")
+    assert mass_app._mass_vars["u:10.0.0.1"].get() is True
+    assert mass_app._mass_vars["u:10.0.0.2"].get() is True
+    mass_app._mass_select_all("Nenhum")
+    assert mass_app._mass_vars["u:10.0.0.1"].get() is False
+    assert mass_app._mass_vars["u:10.0.0.2"].get() is False
+    mass_app._mass_select_all("Online")
+    assert mass_app._mass_vars["u:10.0.0.1"].get() is True
+    assert mass_app._mass_vars["u:10.0.0.2"].get() is False
+    mass_app._mass_select_all("Offline")
+    assert mass_app._mass_vars["u:10.0.0.1"].get() is False
+    assert mass_app._mass_vars["u:10.0.0.2"].get() is True
+    print("OK seletor Todos/Nenhum/Online/Offline da massa")
     print("OK pesquisa filtra contatos por nome durante a digitação")
 
     groups_a = {

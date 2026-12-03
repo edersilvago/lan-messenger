@@ -422,6 +422,7 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
   a varredura completa de todas as faixas de rede ocorre a cada ~2 minutos,
   reduzindo muito o tráfego de UDP na VPN com muitos clientes.
 - v1.57: mensagem em massa ganha checkbox “Incluir usuários offline”;
+- v1.58: tela de massa redesignada com texto à esquerda e destinatários à direita, mais botão “Selecionar” com opções Todos / Nenhum / Online / Offline.
   a mensagem fica na fila local e é entregue quando o contato voltar online.
 
 ## Limites do P2P puro (por arquitetura, não por falta)
@@ -437,3 +438,4 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
 1. AES-PSK nas mensagens + TLS nos arquivos.
 2. Grupos + menções + notificações toast Windows (`win10toast` ou PySide6).
 3. Build `PyInstaller --onefile --windowed` + autostart em `HKCU\...\Run`.
+
