@@ -70,6 +70,27 @@ def main() -> None:
     todos = d2._beacon_targets(full_scan=True)
     assert "10.0.0.1" in todos and "10.0.0.10" in todos, todos
     print("OK timeout 60s + beacon rápido")
+
+    # 8. ping inicial NÃO varre toda a faixa (só broadcast local)
+    d3 = discovery.Discovery(name="Z", user="z", udp_port=50993,
+                             ranges=["10.0.0.1-10.0.0.10"],
+                             networks_file=":mem-p3:")
+    alvos_ping_inicial = d3._ping_targets_inicial()
+    assert not any(ip.startswith("10.0.0.") for ip in alvos_ping_inicial), alvos_ping_inicial  # nenhum IP de faixa
+    print("OK ping inicial só envia broadcast local (não varre faixas)")
+
+    # 9. ping periódico só envia para peers ausentes (stale), não para todos
+    d3._on_datagram(_json.dumps(on).encode("utf-8"), "10.9.9.9")  # peer online
+    alvos_ping_periodico = d3._ping_periodico_alvos()
+    assert alvos_ping_periodico == [], alvos_ping_periodico  # nenhum ausente
+    # adicionar um peer ausente (stale)
+    old = dict(on, ts=time.time() - (config.STALE_WARN_AGE + 5))
+    with d3._lock:
+        d3._peers["10.0.0.5"] = dict(d3._build_info(old, via="udp"))
+    alvos_ping_periodico = d3._ping_periodico_alvos()
+    assert "10.0.0.5" in alvos_ping_periodico, alvos_ping_periodico  # ausente entra no ping
+    print("OK ping periódico só para peers ausentes (stale)")
+
     print("TESTE PRESENCE: PASSOU")
 
 

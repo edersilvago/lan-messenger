@@ -385,6 +385,26 @@ class Discovery:
                 return list(self._targets)
             return []
 
+    def _ping_periodico_alvos(self) -> list[str]:
+        """IPs de peers ausentes (stale) que precisam de ping periódico.
+
+        Só envia ping para peers que já conhecemos mas não responderam
+        beacon recente (acima de STALE_WARN_AGE). Não varre todas as faixas.
+        """
+        with self._lock:
+            now = time.time()
+            out = []
+            for ip, p in self._peers.items():
+                if p.get("manual"):
+                    continue
+                try:
+                    age = now - float(p.get("ts", 0))
+                except (TypeError, ValueError):
+                    age = float("inf")
+                if age > config.STALE_WARN_AGE:
+                    out.append(ip)
+            return out
+
     def _beacon_msg(self) -> bytes:
         with self._lock:
             name, user, status = self.name, self.user, self.status
@@ -401,8 +421,21 @@ class Discovery:
                                  hw.get("os", ""), status_msg, app_version)
         ).encode(config.ENCODING)
 
+    def _ping_targets_inicial(self) -> list[str]:
+        """IPs alvo do ping inicial ao abrir o app.
+
+        Só envia broadcast local (mesma sub-rede). Não varre todas as faixas
+        para não encher a VPN de pacotes no arranque.
+        """
+        with self._lock:
+            return [self.broadcast]
+
     def _send_ping(self) -> None:
-        """Sonda imediata ao abrir: pares respondem com beacon (~1 RTT)."""
+        """Sonda imediata ao abrir: pares respondem com beacon (~1 RTT).
+
+        Envia apenas broadcast local. Não varre faixas de IP para não
+        sobrecarregar redes com muitos clientes (VPN incluída).
+        """
         try:
             sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
@@ -412,11 +445,6 @@ class Discovery:
                 sock.sendto(msg, (self.broadcast, self.send_port))
             except OSError:
                 pass
-            for ip in self._targets_snapshot():
-                try:
-                    sock.sendto(msg, (ip, self.send_port))
-                except OSError:
-                    continue
         except OSError:
             pass
         finally:
@@ -468,6 +496,16 @@ class Discovery:
                         n += 1
                         if n % config.BEACON_PACE_EVERY == 0:
                             time.sleep(config.BEACON_PACE_PAUSE)
+                    # 3. ping periódico só para peers ausentes (stale)
+                    #    Não envia para todos, só para quem não responde mais.
+                    ping_alvos = self._ping_periodico_alvos()
+                    for ip in ping_alvos:
+                        try:
+                            sock.sendto(msg, (ip, self.send_port))
+                            sent_ok += 1
+                        except OSError:
+                            sent_err += 1
+                            continue
                 except OSError:
                     sent_err += 1
                 with self._lock:
