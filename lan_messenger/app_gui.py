@@ -318,6 +318,9 @@ texto viram emoji após envio (sem alterar URLs).
   botão “Selecionar” (Todos / Nenhum / Online / Offline).
 - v1.59: tela única de massa de qualquer lugar (grupo, contato, menu principal);
   a flag do grupo marca todos os membros e os offline aparecem para envio.
+- v1.60: tela de massa organizada — grupos sem membros online são ocultados
+  quando “Incluir usuários offline” está desmarcado, evitando grupos vazios
+  com “(0)” e deixando a lista sempre limpa.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -4266,6 +4269,11 @@ class App:
                                     hidden=self.settings.hidden_groups,
                                     overrides=self.settings.peer_groups,
                                     custom=self.settings.custom_groups)
+        self._mass_groups = groups
+        # Quando não inclui offline, descarta grupos que ficam sem membros online
+        # para não deixar grupos com "(0)" e nenhum contato listado.
+        if not include_off:
+            groups = {dept: members for dept, members in groups.items() if members}
         self._mass_groups = groups
         for widget in self._mass_body.winfo_children():
             widget.destroy()

@@ -1,6 +1,13 @@
 # Histórico de versões
 
-Versão atual: **v1.59**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.60**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.60 — tela de massa organizada
+- Quando “Incluir usuários offline” está desmarcado, grupos sem membros online são ocultados, evitando grupos vazios com “(0)” e deixando a lista sempre limpa.
+- Tela única de massa usada de qualquer lugar (grupo, contato, menu principal).
+- A flag do grupo marca ou desmarca todos os membros dele de uma vez.
+- Com “Incluir usuários offline” marcado, os offline aparecem para envio e a mensagem fica na fila, entregue quando voltarem online.
+- Protocolo P2P, SQLite, mensagens, notificações, transferências e regras de negócio permanecem inalterados.
 
 ## v1.59 — tela única de envio em massa
 - Uma única tela de massa é usada de qualquer lugar (grupo, contato, menu principal).

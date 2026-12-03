@@ -53,6 +53,16 @@ def main() -> None:
     assert "10.0.0.2" in ips_off, ips_off
     print("OK massa pode incluir contatos offline")
 
+    # Quando não inclui offline, grupos sem membros online são removidos
+    sem_offline = app_gui.roster.group_peers(
+        {"10.0.0.1": {"display": "Ana", "status": "online"},
+         "10.0.0.2": {"display": "Beto", "status": "offline"}},
+        hide_offline=True)
+    assert "Geral" in sem_offline, sem_offline
+    ips_online = [ip for ip, _info in sem_offline.get("Geral", [])]
+    assert ips_online == ["10.0.0.1"], ips_online
+    print("OK grupos sem membros online são removidos quando offline não inclui")
+
     # seletor Todos / Nenhum / Online / Offline da nova tela de massa
     class _Menu:
         def set(self, _value):
