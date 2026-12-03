@@ -329,6 +329,7 @@ texto viram emoji após envio (sem alterar URLs).
   a VPN e a internet em redes com muitos clientes.
 - v1.63: ping periódico só para peers ausentes (sinal fraco), não envia mais
   ping para todos os contatos, reduzindo ainda mais o tráfego na VPN.
+- v1.64: botão direito no balão copia texto de mensagens recebidas e enviadas.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -1484,7 +1485,7 @@ class ChatWindow:
 
     def _bind_bubble_menu(self, row, direction: str, text: str,
                           name: str) -> None:
-        """Balão: botão direito → menu; duplo-clique → Responder (v1.31)."""
+        """Balão: botão direito → copiar/responder; duplo-clique → responder."""
         stack = [row]
         while stack:
             w = stack.pop()
@@ -1524,6 +1525,9 @@ class ChatWindow:
         else:
             who = name or self.app.profile.effective_display()
         m = tk.Menu(self.win, tearoff=0)
+        m.add_command(label="Copiar",
+                      command=lambda: self._copy_message(text))
+        m.add_separator()
         m.add_command(label="Responder",
                       command=lambda: self._start_reply(mid, who, text))
         try:
@@ -1533,6 +1537,15 @@ class ChatWindow:
                 m.grab_release()
             except tk.TclError:
                 pass
+
+    def _copy_message(self, text: str) -> None:
+        """Copia texto de mensagem recebida ou enviada para clipboard."""
+        try:
+            self.win.clipboard_clear()
+            self.win.clipboard_append(str(text))
+            self.win.update_idletasks()
+        except (tk.TclError, AttributeError):
+            pass
 
     def _start_reply(self, mid: str, who: str, text: str) -> None:
         """Mostra a prévia da resposta acima do campo de texto."""

@@ -1,6 +1,12 @@
 # Histórico de versões
 
-Versão atual: **v1.63**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.64**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.64 — copiar texto das mensagens
+- Botão direito em mensagens recebidas ou enviadas mostra a opção **Copiar**.
+- O texto integral da mensagem vai para a área de transferência do Windows.
+- Mensagens com links, emojis e citações continuam copiando apenas o texto da mensagem.
+- Protocolo P2P, SQLite, mensagens, notificações, transferências e regras de negócio permanecem inalterados.
 
 ## v1.63 — correção crítica de rede (beacon e ping periódico na VPN)
 - O beacon periódico NÃO envia mais unicast para colegas (apenas broadcast local).

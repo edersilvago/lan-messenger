@@ -177,11 +177,33 @@ def main() -> None:
     print("OK ENTER instantaneo (citação vai para fila; sem socket na UI)")
 
     # 6. funções novas presentes
-    for name in ("_bubble_menu", "_start_reply", "_clear_reply",
+    for name in ("_bubble_menu", "_copy_message", "_start_reply", "_clear_reply",
                  "_bind_bubble_menu", "_bubble_dblclick",
                  "_focus_from_click"):
         assert callable(getattr(app_gui.ChatWindow, name)), name
     print("OK metodos da resposta")
+
+    # 6b. botão direito copia texto de mensagens recebidas e enviadas
+    class ClipboardWin:
+        def __init__(self):
+            self.value = ""
+
+        def clipboard_clear(self):
+            self.value = ""
+
+        def clipboard_append(self, text):
+            self.value += text
+
+        def update_idletasks(self):
+            pass
+
+    copy_stub = type("CopyStub", (), {})()
+    copy_stub.win = ClipboardWin()
+    app_gui.ChatWindow._copy_message(copy_stub, "mensagem recebida")
+    assert copy_stub.win.value == "mensagem recebida", copy_stub.win.value
+    app_gui.ChatWindow._copy_message(copy_stub, "mensagem enviada")
+    assert copy_stub.win.value == "mensagem enviada", copy_stub.win.value
+    print("OK copia texto recebido e enviado")
 
     # clique no fundo da conversa agenda foco no campo de texto
     focused = []
