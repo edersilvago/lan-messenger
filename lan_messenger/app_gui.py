@@ -330,6 +330,8 @@ texto viram emoji após envio (sem alterar URLs).
 - v1.63: ping periódico só para peers ausentes (sinal fraco), não envia mais
   ping para todos os contatos, reduzindo ainda mais o tráfego na VPN.
 - v1.64: botão direito no balão copia texto de mensagens recebidas e enviadas.
+- v1.65: texto dos balões pode ser selecionado parcialmente e copiado com
+  Ctrl+C; links continuam clicáveis.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -854,6 +856,49 @@ def _chat_role(widget, role: str):
     return widget
 
 
+def _theme_color(value):
+    """Escolhe cor de tupla CustomTkinter para modo atual."""
+    if isinstance(value, (tuple, list)):
+        return value[1 if ctk.get_appearance_mode().lower() == "dark" else 0]
+    return value
+
+
+def _selectable_text(parent, text: str, max_w: int, font_px: int,
+                     foreground, background, role: str = "body"):
+    """Cria texto selecionável sem permitir edição do balão."""
+    chars = max(24, int(max_w / max(1, font_px * 0.55)))
+    lines = max(1, (len(str(text)) + chars - 1) // chars)
+    widget = tk.Text(
+        parent, height=lines, width=chars, wrap="char",
+        font=ctk.CTkFont(size=font_px), fg=_theme_color(foreground),
+        bg=_theme_color(background), relief="flat", borderwidth=0,
+        highlightthickness=0, padx=4, pady=2, cursor="xterm",
+        exportselection=True,
+    )
+    widget.insert("1.0", str(text))
+    widget.configure(state="normal")
+
+    def _readonly_key(event):
+        # Keep selection, arrows, Ctrl+C and Ctrl+A. Block edits.
+        if event.state & 0x4 and event.keysym.lower() in ("a", "c"):
+            return None
+        if event.keysym in ("Left", "Right", "Up", "Down", "Home", "End",
+                            "Prior", "Next", "Shift_L", "Shift_R",
+                            "Control_L", "Control_R"):
+            return None
+        return "break"
+
+    widget.bind("<KeyPress>", _readonly_key, add="+")
+    widget.bind("<<Paste>>", lambda _e: "break", add="+")
+    widget.bind("<<Cut>>", lambda _e: "break", add="+")
+    widget._selectable_text = True
+    widget._bubble_wrap = 1.0
+    widget._bubble_font_px = font_px
+    widget._bubble_text = str(text)
+    _chat_role(widget, role)
+    return widget
+
+
 def quote_height(text_len: int, wrap: int, font_px: int) -> int:
     """Altura compacta da citação para 1–3 linhas e fonte atual."""
     char_px = max(5, round(font_px * 0.55))
@@ -933,43 +978,26 @@ def build_bubble(parent: tk.Misc, direction: str, text: str, clock: str = "",
             qlbl._quote_font_px = font_px
         except Exception:
             pass
-    segs = split_url_segments(text)
-    if len(segs) == 1 and segs[0][0] == "text":
-        lbl = _chat_role(ctk.CTkLabel(
-            bubble, text=soft_break(text), text_color=BUBBLE_FG,
-            font=ctk.CTkFont(size=font_px), anchor="w",
-            justify="left", wraplength=max_w), "body")
-        lbl.pack(fill="x", padx=12, pady=(4, 0))
-        try:
-            lbl._bubble_wrap = 1.0
-        except Exception:
-            pass
-    else:
-        # texto com link: segmentos em linhas; URL azul e clicável
-        for kind, content in segs:
-            shown = soft_break(content)
-            if kind == "url":
-                lk = _chat_role(ctk.CTkLabel(
-                    bubble, text=shown, text_color=BUBBLE_LINK_FG,
-                    font=ctk.CTkFont(size=font_px, underline=True),
-                    anchor="w", justify="left",
-                    wraplength=max_w, cursor="hand2"), "link")
-                lk.pack(fill="x", padx=12, pady=(4, 0))
-                lk.bind("<Button-1>", lambda _e, u=content: open_url(u))
-                try:
-                    lk._bubble_wrap = 1.0
-                except Exception:
-                    pass
-            else:
-                lb = _chat_role(ctk.CTkLabel(
-                    bubble, text=shown, text_color=BUBBLE_FG,
-                    font=ctk.CTkFont(size=font_px), anchor="w",
-                    justify="left", wraplength=max_w), "body")
-                lb.pack(fill="x", padx=12, pady=(4, 0))
-                try:
-                    lb._bubble_wrap = 1.0
-                except Exception:
-                    pass
+    body = _selectable_text(
+        bubble, text, max_w, font_px, BUBBLE_FG, bg, "body")
+    body.pack(fill="x", padx=8, pady=(4, 0))
+    # Links remain clickable while all message text stays selectable.
+    for kind, content in split_url_segments(text):
+        if kind != "url":
+            continue
+        start = body.search(content, "1.0", stopindex="end")
+        if not start:
+            continue
+        end = f"{start}+{len(content)}c"
+        body.tag_add("url", start, end)
+        body.tag_config("url", foreground=_theme_color(BUBBLE_LINK_FG),
+                        underline=True)
+        body.tag_bind("url", "<Button-1>",
+                      lambda _e, u=content: open_url(u))
+        body.tag_bind("url", "<Enter>",
+                      lambda _e: body.configure(cursor="hand2"))
+        body.tag_bind("url", "<Leave>",
+                      lambda _e: body.configure(cursor="xterm"))
     if clock:
         ts_lbl = _chat_role(ctk.CTkLabel(
             bubble, text=clock, text_color=BUBBLE_TS_FG,
@@ -1000,7 +1028,11 @@ def rewrap_bubbles(scroll, max_w: int | None = None) -> int:
         if frac:
             try:
                 wrap = max(120, int(max_w * float(frac)))
-                w.configure(wraplength=wrap)
+                if getattr(w, "_selectable_text", False):
+                    px = int(getattr(w, "_bubble_font_px", 13))
+                    w.configure(width=max(24, int(wrap / max(1, px * 0.55))))
+                else:
+                    w.configure(wraplength=wrap)
                 quote = getattr(w, "_quote_frame", None)
                 body = getattr(w, "_quote_body", None)
                 if quote is not None and body is not None:
@@ -1044,6 +1076,8 @@ def apply_chat_fonts(scroll, font_px: int) -> int:
             try:
                 widget.configure(font=ctk.CTkFont(
                     size=size, weight=weight, underline=underline))
+                if getattr(widget, "_selectable_text", False):
+                    widget._bubble_font_px = size
                 if role == "quote":
                     widget._quote_font_px = font_px
                 n += 1

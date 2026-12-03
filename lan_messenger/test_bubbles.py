@@ -48,6 +48,9 @@ def main() -> None:
         texts = " ".join(
             str(w.cget("text")) for b in (inner_out, inner_in)
             for w in b.winfo_children() if isinstance(w, ctk.CTkLabel))
+        texts += " " + " ".join(
+            w.get("1.0", "end-1c") for b in (inner_out, inner_in)
+            for w in b.winfo_children() if isinstance(w, app_gui.tk.Text))
         assert "Bom dia" in texts and "bom dia" in texts and "Ana" in texts
         assert "09:10 ✓" in texts and "09:07" in texts
         assert "09:07 ✓" not in texts  # recebido: sem tique
@@ -126,7 +129,12 @@ def main() -> None:
         _collect(host)
         assert wraps, "nenhum rotulo marcado para rewrap"
         for lbl, frac in wraps:
-            assert int(str(lbl.cget("wraplength"))) == max(120, int(600 * frac))
+            if getattr(lbl, "_selectable_text", False):
+                expected = max(24, int(max(120, int(600 * frac)) /
+                                      max(1, lbl._bubble_font_px * 0.55)))
+                assert int(lbl.cget("width")) == expected
+            else:
+                assert int(str(lbl.cget("wraplength"))) == max(120, int(600 * frac))
         assert app_gui.rewrap_bubbles(host, 600) == n     # mesmo valor: estável
         print(f"OK largura proporcional ({n} rotulos reajustados)")
 
@@ -148,11 +156,11 @@ def main() -> None:
             return out
 
         roles = _roles(font_row)
-        assert int(roles["body"][0].cget("font").cget("size")) == 9
+        assert int(roles["body"][0]._bubble_font_px) == 9
         assert int(roles["quote"][0].cget("font").cget("size")) == 8
         changed = app_gui.apply_chat_fonts(host, 18)
         assert changed >= 4, changed
-        assert int(roles["body"][0].cget("font").cget("size")) == 18
+        assert int(roles["body"][0]._bubble_font_px) == 18
         assert int(roles["quote"][0].cget("font").cget("size")) == 17
         assert int(roles["clock"][0].cget("font").cget("size")) == 15
         print("OK fonte 9 -> 18 px nos baloes existentes")

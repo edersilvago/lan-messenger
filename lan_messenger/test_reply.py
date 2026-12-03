@@ -58,6 +58,8 @@ def main() -> None:
             for c in w.winfo_children():
                 if isinstance(c, ctk.CTkLabel):
                     texts.append(str(c.cget("text")))
+                elif isinstance(c, app_gui.tk.Text):
+                    texts.append(c.get("1.0", "end-1c"))
                 walk(c)
 
         walk(row)
@@ -78,6 +80,8 @@ def main() -> None:
             for c in w.winfo_children():
                 if isinstance(c, ctk.CTkLabel):
                     texts2.append(str(c.cget("text")))
+                elif isinstance(c, app_gui.tk.Text):
+                    texts2.append(c.get("1.0", "end-1c"))
                 walk2(c)
 
         walk2(row2)

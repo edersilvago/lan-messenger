@@ -429,6 +429,7 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
 - v1.62: correção crítica de rede — o beacon periódico não envia mais unicast para colegas (apenas broadcast local), eliminando tráfego UDP que derrubava a VPN e a internet em redes com muitos clientes.
 - v1.63: ping periódico só para peers ausentes (sinal fraco), não envia mais ping para todos os contatos, reduzindo ainda mais o tráfego na VPN.
 - v1.64: botão direito em mensagens recebidas ou enviadas copia o texto para a área de transferência.
+- v1.65: texto dos balões pode ser selecionado parcialmente e copiado com Ctrl+C; links continuam clicáveis.
   a mensagem fica na fila local e é entregue quando o contato voltar online.
 
 ## Limites do P2P puro (por arquitetura, não por falta)

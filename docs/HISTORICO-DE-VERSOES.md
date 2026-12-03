@@ -1,6 +1,13 @@
 # Histórico de versões
 
-Versão atual: **v1.64**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.65**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.65 — seleção parcial de mensagens
+- O texto dos balões recebidos e enviados pode ser selecionado com o mouse.
+- `Ctrl+C` copia somente trecho selecionado para a área de transferência.
+- Links continuam clicáveis dentro do texto selecionável.
+- Botão direito continua oferecendo **Copiar** para copiar mensagem inteira.
+- Protocolo P2P, SQLite, mensagens, notificações, transferências e regras de negócio permanecem inalterados.
 
 ## v1.64 — copiar texto das mensagens
 - Botão direito em mensagens recebidas ou enviadas mostra a opção **Copiar**.

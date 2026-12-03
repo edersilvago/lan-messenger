@@ -50,7 +50,7 @@ def main() -> None:
     assert opened == ["https://www.edersilva.net", "https://exemplo.com"], opened
     print("OK split/abertura (segmentos, pontuação, esquema www.)")
 
-    # 7. balão renderiza: sem URL segue 1 label; com URL, link azul clicável
+    # 7. balão renderiza: texto selecionável; links continuam clicáveis
     ctk.set_appearance_mode("Light")
     r = ctk.CTk()
     r.withdraw()
@@ -58,24 +58,20 @@ def main() -> None:
         host = ctk.CTkScrollableFrame(r, width=500, height=400)
         host.pack()
         plain = app_gui.build_bubble(host, "in", "sem link aqui")
-        lbls = [w for w in plain.winfo_children()[0].winfo_children()
-                if isinstance(w, ctk.CTkLabel)]
-        assert any(w.cget("text") == "sem link aqui" for w in lbls)
+        plain_body = next(w for w in plain.winfo_children()[0].winfo_children()
+                          if isinstance(w, app_gui.tk.Text))
+        assert plain_body.get("1.0", "end-1c") == "sem link aqui"
 
         linked = app_gui.build_bubble(
             host, "out", "olha: https://exemplo.com/x, e veja")
         inner = linked.winfo_children()[0]
-        url_lbl = [w for w in inner.winfo_children()
-                   if isinstance(w, ctk.CTkLabel)
-                   and w.cget("text") == "https://exemplo.com/x"]
-        assert len(url_lbl) == 1, [w.cget("text") for w in inner.winfo_children()]
-        assert str(url_lbl[0].cget("text_color")) == str(BUBBLE_LINK_FG)
-        assert int(str(url_lbl[0].cget("cursor")) != "") is not None
-        txt_lbls = [w for w in inner.winfo_children()
-                    if isinstance(w, ctk.CTkLabel)
-                    and "olha" in str(w.cget("text"))]
-        assert len(txt_lbls) == 1
-        print("OK balão (label único sem link; azul clicável com link)")
+        body = next(w for w in inner.winfo_children()
+                    if isinstance(w, app_gui.tk.Text))
+        assert body.get("1.0", "end-1c") == "olha: https://exemplo.com/x, e veja"
+        assert body.tag_ranges("url"), body.tag_names()
+        assert str(body.tag_cget("url", "foreground")) == str(
+            app_gui._theme_color(BUBBLE_LINK_FG))
+        print("OK balão (texto selecionável; link azul clicável)")
     finally:
         try:
             r.destroy()
