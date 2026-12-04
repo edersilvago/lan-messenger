@@ -35,7 +35,10 @@ def main() -> None:
     assert d.is_stale("10.9.9.9") is False
     old = dict(on, ts=time.time() - (config.STALE_WARN_AGE + 5))
     with d._lock:
-        d._peers["10.9.9.9"] = dict(d._peers["10.9.9.9"], ts=old["ts"])
+        d._peers["10.9.9.9"] = dict(
+            d._peers["10.9.9.9"],
+            ts=old["ts"],
+            seen_at=time.time() - (config.STALE_WARN_AGE + 5))
     assert d.is_stale("10.9.9.9") is True
     age = d.peer_age("10.9.9.9")
     assert age > config.STALE_WARN_AGE, age
@@ -86,7 +89,9 @@ def main() -> None:
     # adicionar um peer ausente (stale)
     old = dict(on, ts=time.time() - (config.STALE_WARN_AGE + 5))
     with d3._lock:
-        d3._peers["10.0.0.5"] = dict(d3._build_info(old, via="udp"))
+        d3._peers["10.0.0.5"] = dict(
+            d3._build_info(old, via="udp"),
+            seen_at=time.time() - (config.STALE_WARN_AGE + 5))
     alvos_ping_periodico = d3._ping_periodico_alvos()
     assert "10.0.0.5" in alvos_ping_periodico, alvos_ping_periodico  # ausente entra no ping
     print("OK ping periódico só para peers ausentes (stale)")

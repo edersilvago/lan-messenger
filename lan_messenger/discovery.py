@@ -87,7 +87,7 @@ class Discovery:
             if not info:
                 return float("inf")
             try:
-                ts = float(info.get("ts", 0))
+                ts = float(info.get("seen_at", info.get("ts", 0)))
             except (TypeError, ValueError):
                 return float("inf")
             return float("inf") if ts <= 0 else time.time() - ts
@@ -99,7 +99,8 @@ class Discovery:
             if not info:
                 return False
             try:
-                return (time.time() - float(info.get("ts", 0))) > config.STALE_WARN_AGE
+                return (time.time() - float(
+                    info.get("seen_at", info.get("ts", 0)))) > config.STALE_WARN_AGE
             except (TypeError, ValueError):
                 return False
 
@@ -137,11 +138,42 @@ class Discovery:
                 if p.get("manual"):
                     continue
                 try:
-                    age = now - float(p.get("ts", 0))
+                    age = now - float(p.get("seen_at", p.get("ts", 0)))
                 except (TypeError, ValueError):
                     age = float("inf")
                 if age > config.STALE_WARN_AGE:
                     out.append(ip)
+            return out
+
+    def presence_probe_ips(self, limit: int = 32) -> list[str]:
+        """IPs conhecidos que merecem confirmação TCP, com limite seguro.
+
+        Inclui peers online sem beacon recente e contatos já marcados offline.
+        Nunca varre faixas nem cria novos destinos de rede.
+        """
+        with self._lock:
+            now = time.time()
+            out: list[str] = []
+            seen: set[str] = set()
+
+            def add(ip: str) -> None:
+                if ip in seen or len(out) >= max(1, int(limit)):
+                    return
+                seen.add(ip)
+                out.append(ip)
+
+            for ip, info in self._peers.items():
+                if info.get("manual"):
+                    continue
+                try:
+                    age = now - float(info.get("seen_at", info.get("ts", 0)))
+                except (TypeError, ValueError):
+                    age = float("inf")
+                if age > config.STALE_WARN_AGE:
+                    add(ip)
+            for ip, info in self._known.items():
+                if info.get("status") == "offline":
+                    add(ip)
             return out
 
     def note_tcp_beacon(self, ip: str, obj: dict) -> bool:
@@ -154,6 +186,23 @@ class Discovery:
             self._peers[ip] = self._build_info(obj, via="tcp")
             self._known[ip] = dict(self._peers[ip])
             self.last_rx = time.time()
+            self.last_rx_from = ip
+        return True
+
+    def note_tcp_activity(self, ip: str) -> bool:
+        """Marca contato conhecido como online após TCP autenticado bem-sucedido."""
+        with self._lock:
+            info = self._peers.get(ip) or self._known.get(ip)
+            if not info:
+                return False
+            updated = dict(info)
+            if updated.get("status") == "offline":
+                updated["status"] = "online"
+            updated["via"] = "tcp"
+            updated["seen_at"] = time.time()
+            self._peers[ip] = updated
+            self._known[ip] = dict(updated)
+            self.last_rx = updated["seen_at"]
             self.last_rx_from = ip
         return True
 
@@ -177,6 +226,7 @@ class Discovery:
             "app_version": str(obj.get("app_version", "") or ""),
             "via": via,
             "ts": float(obj.get("ts", time.time())),
+            "seen_at": time.time(),
         }
 
     def save_peer_cache(self) -> None:
@@ -215,6 +265,7 @@ class Discovery:
                 seeded = dict(info)
                 seeded["status"] = "offline"
                 seeded["ts"] = 0.0
+                seeded["seen_at"] = 0.0
                 self._known[ip] = seeded
         """Falha de TCP ao enviar: marca offline na hora (não espera timeout)."""
         with self._lock:
@@ -398,7 +449,7 @@ class Discovery:
                 if p.get("manual"):
                     continue
                 try:
-                    age = now - float(p.get("ts", 0))
+                    age = now - float(p.get("seen_at", p.get("ts", 0)))
                 except (TypeError, ValueError):
                     age = float("inf")
                 if age > config.STALE_WARN_AGE:
@@ -605,8 +656,16 @@ class Discovery:
         while not self._stop.is_set():
             now = time.time()
             with self._lock:
-                dead = [ip for ip, p in self._peers.items()
-                        if not p.get("manual") and now - p.get("ts", 0) > config.PEER_TIMEOUT]
+                dead = []
+                for ip, p in self._peers.items():
+                    if p.get("manual"):
+                        continue
+                    try:
+                        age = now - float(p.get("seen_at", p.get("ts", 0)))
+                    except (TypeError, ValueError):
+                        age = float("inf")
+                    if age > config.PEER_TIMEOUT:
+                        dead.append(ip)
                 for ip in dead:
                     # marca offline no histórico em vez de sumir (tela Geral:
                     # "Ocultar usuários offline" decide se exibe)

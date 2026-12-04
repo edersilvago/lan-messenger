@@ -1,6 +1,13 @@
 # Histórico de versões
 
-Versão atual: **v1.66**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.67**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.67 — presença resiliente sem ampliar tráfego
+- Hello TCP recupera contatos conhecidos já marcados offline.
+- Mensagem TCP entregue confirma presença e mantém contato online.
+- O tempo local de recebimento separa presença real do relógio remoto.
+- Cada ciclo testa no máximo 32 contatos conhecidos.
+- Não altera portas, firewall, faixas, broadcast, protocolo ou persistência.
 
 ## v1.66 — carimbo alinhado ao sentido da mensagem
 - Mensagens recebidas mostram carimbo à esquerda.

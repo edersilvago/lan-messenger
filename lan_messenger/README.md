@@ -431,6 +431,7 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
 - v1.64: botão direito em mensagens recebidas ou enviadas copia o texto para a área de transferência.
 - v1.65: texto dos balões pode ser selecionado parcialmente e copiado com Ctrl+C; links continuam clicáveis.
 - v1.66: carimbo fica à esquerda nas mensagens recebidas e à direita nas mensagens enviadas.
+- v1.67: presença TCP recupera contatos offline conhecidos e mantém contato online após mensagem entregue, sem aumentar tráfego UDP.
   a mensagem fica na fila local e é entregue quando o contato voltar online.
 
 ## Limites do P2P puro (por arquitetura, não por falta)

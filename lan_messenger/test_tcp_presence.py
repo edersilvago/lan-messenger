@@ -42,6 +42,7 @@ def main() -> None:
     assert d.note_tcp_beacon("10.9.9.9", dict(beacon)) is True
     assert "10.9.9.9" in d.get_peers()
     assert d.is_stale("10.9.9.9") is False
+    assert d.get_peers()["10.9.9.9"]["via"] == "tcp"
     assert d.note_tcp_beacon("10.9.9.9", {"type": "msg"}) is False
     assert d.note_tcp_beacon("10.9.9.9", "lixo") is False
     print("OK note_tcp_beacon (válido/inválido)")
@@ -49,13 +50,24 @@ def main() -> None:
     # 3. TCP antigo confirma colega que o UDP perdeu (cenário da VPN)
     old = dict(beacon, ts=time.time() - (config.STALE_WARN_AGE + 5))
     with d._lock:
-        d._peers["10.9.9.8"] = dict(d._build_info(old, via="udp"))
+        d._peers["10.9.9.8"] = dict(
+            d._build_info(old, via="udp"),
+            seen_at=time.time() - (config.STALE_WARN_AGE + 5))
     assert d.is_stale("10.9.9.8") is True
     assert d.note_tcp_beacon("10.9.9.8", dict(beacon)) is True
     assert d.is_stale("10.9.9.8") is False
     print("OK TCP limpa 'sinal fraco'")
 
-    # 4. cache: salva online, carrega e semeia como offline
+    # 4. atividade TCP mantém contato online sem beacon UDP
+    d.mark_unreachable("10.9.9.8")
+    assert "10.9.9.8" not in d.get_peers()
+    assert "10.9.9.8" in d.presence_probe_ips()
+    assert d.note_tcp_activity("10.9.9.8") is True
+    assert d.get_peers()["10.9.9.8"]["via"] == "tcp"
+    assert d.is_stale("10.9.9.8") is False
+    print("OK atividade TCP recupera contato offline")
+
+    # 5. cache: salva online, carrega e semeia como offline
     import tempfile
     from pathlib import Path
     tmp = Path(tempfile.mkdtemp()) / "peers_cache.json"
@@ -77,7 +89,7 @@ def main() -> None:
         config.PEERS_CACHE_FILE = prev
     print("OK cache (save/load/seed offline)")
 
-    # 5. local_beacon completo (com a versão do app)
+    # 6. local_beacon completo (com a versão do app)
     lb = d.local_beacon()
     assert lb["type"] == "beacon" and lb["name"] == "X", lb
     assert lb["app_version"] == config.APP_VERSION, lb

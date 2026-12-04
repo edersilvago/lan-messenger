@@ -334,6 +334,8 @@ texto viram emoji após envio (sem alterar URLs).
   Ctrl+C; links continuam clicáveis.
 - v1.66: carimbo fica à esquerda nas mensagens recebidas e à direita nas
   mensagens enviadas.
+- v1.67: presença TCP recupera contatos offline conhecidos e mantém contato
+  online após mensagem entregue, sem aumentar tráfego UDP.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -1789,6 +1791,7 @@ class ChatWindow:
                 mid = chat.send_message(ip, text,
                                         from_name=self.app.profile.effective_display(),
                                         from_user=config.my_user(), key=self.app.key)
+                self.app.disc.note_tcp_activity(ip)
             except Exception as e:  # noqa: BLE001
                 messagebox.showerror("Falha", str(e), parent=win)
                 return
@@ -2263,6 +2266,7 @@ class App:
                           from_name=self.profile.effective_display(),
                           from_user=config.my_user(), key=self.key, msg_id=mid,
                           reply=reply)
+        self.disc.note_tcp_activity(ip)
 
     def _flush_outbox(self) -> None:
         """Dispara o flush em thread (socket nunca na thread da UI)."""
@@ -2742,15 +2746,11 @@ class App:
         return changed
 
     def _tcp_presence_tick(self) -> None:
-        """A cada ~10s: hello TCP nos 'sinal fraco' + conhecidos offline."""
+        """A cada ~10s: hello TCP nos ausentes conhecidos, sem varrer a LAN."""
         if self._really_quit:
             return
         try:
-            targets = self.disc.stale_ips()
-            if not targets:
-                known = self.disc.snapshot_known()
-                targets = [ip for ip, info in known.items()
-                           if info.get("status") == "offline"]
+            targets = self.disc.presence_probe_ips(limit=32)
             if targets:
                 threading.Thread(target=self._tcp_sweep,
                                  args=(targets,), daemon=True,
