@@ -332,6 +332,8 @@ texto viram emoji após envio (sem alterar URLs).
 - v1.64: botão direito no balão copia texto de mensagens recebidas e enviadas.
 - v1.65: texto dos balões pode ser selecionado parcialmente e copiado com
   Ctrl+C; links continuam clicáveis.
+- v1.66: carimbo fica à esquerda nas mensagens recebidas e à direita nas
+  mensagens enviadas.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -999,9 +1001,11 @@ def build_bubble(parent: tk.Misc, direction: str, text: str, clock: str = "",
         body.tag_bind("url", "<Leave>",
                       lambda _e: body.configure(cursor="xterm"))
     if clock:
+        clock_anchor = "e" if direction == "out" else "w"
         ts_lbl = _chat_role(ctk.CTkLabel(
             bubble, text=clock, text_color=BUBBLE_TS_FG,
-            font=ctk.CTkFont(size=max(8, font_px - 3)), anchor="e"), "clock")
+            font=ctk.CTkFont(size=max(8, font_px - 3)),
+            anchor=clock_anchor), "clock")
         ts_lbl.pack(fill="x", padx=12, pady=(0, 8))
         try:
             row._clock_label = ts_lbl  # v1.29: p/ virar tique ao entregar

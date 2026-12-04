@@ -1,6 +1,12 @@
 # Histórico de versões
 
-Versão atual: **v1.65**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.66**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.66 — carimbo alinhado ao sentido da mensagem
+- Mensagens recebidas mostram carimbo à esquerda.
+- Mensagens enviadas mostram carimbo à direita.
+- O tique de entrega continua apenas nas mensagens enviadas.
+- Protocolo P2P, SQLite, mensagens, notificações, transferências e regras de negócio permanecem inalterados.
 
 ## v1.65 — seleção parcial de mensagens
 - O texto dos balões recebidos e enviados pode ser selecionado com o mouse.

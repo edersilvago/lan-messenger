@@ -60,6 +60,7 @@ Compatível com Windows 7 SP1 / 8 / 8.1 / 10 / 11 (64 bits), com instaladores de
 - **Ping periódico só para peers ausentes**: o app não envia mais ping para todos os contatos, só para quem não responde mais (sinal fraco), reduzindo ainda mais o tráfego na VPN (v1.63).
 - **Copiar mensagens**: botão direito em qualquer mensagem recebida ou enviada copia seu texto para a área de transferência (v1.64).
 - **Selecionar mensagens**: arraste sobre qualquer parte do texto do balão e use Ctrl+C; links permanecem clicáveis (v1.65).
+- **Carimbo alinhado ao sentido**: mensagens recebidas mostram hora à esquerda; mensagens enviadas mostram hora à direita (v1.66).
 - **Mensagem para contato offline**: a mensagem fica na fila local e sai sozinha quando o colega aparece online (marca `(pendente)` vira tique) - o remetente precisa estar com o app aberto (v1.29).
 - **Log de erros**: falhas internas vão para `%APPDATA%\LANMessenger\logs\crash.log` com data, hora e traceback; aviso no rodapé e botão para abrir a pasta (v1.28).
 - **Instaladores versionados**: Inno Setup gera `Setup_LANMessenger_win10_11_vX.Y.exe` e `Setup_LANMessenger_win7_81_vX.Y.exe` com firewall e desinstalação completos.

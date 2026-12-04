@@ -54,6 +54,10 @@ def main() -> None:
         assert "Bom dia" in texts and "bom dia" in texts and "Ana" in texts
         assert "09:10 ✓" in texts and "09:07" in texts
         assert "09:07 ✓" not in texts  # recebido: sem tique
+        out_clock = getattr(b_out, "_clock_label")
+        in_clock = getattr(b_in, "_clock_label")
+        assert out_clock.cget("anchor") == "e"
+        assert in_clock.cget("anchor") == "w"
         print("OK balões (lados, cores, cantos, tique só no enviado)")
 
         # 3. pílula de data + cartão de anexo (largura fixa, texto inteiro)
