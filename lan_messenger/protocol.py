@@ -86,6 +86,11 @@ def make_ack(msg_id: str) -> dict:
     return {"type": "ack", "id": msg_id, "ts": time.time()}
 
 
+def make_typing(active: bool) -> dict:
+    """Sinaliza que usuário começou ou parou de escrever."""
+    return {"type": "typing", "active": bool(active)}
+
+
 def make_file_header(from_name: str, filename: str, size: int, sha256: str) -> dict:
     return {"type": "file-header", "id": uuid.uuid4().hex, "from_name": from_name,
             "filename": filename, "size": size, "sha256": sha256, "ts": time.time()}

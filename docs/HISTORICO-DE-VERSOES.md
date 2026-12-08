@@ -1,6 +1,12 @@
 # Histórico de versões
 
-Versão atual: **v1.68**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.69**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.69 — balões compactos e indicador de digitação
+- Balões recebidos ficam à esquerda e enviados à direita.
+- Mensagens curtas usam largura compacta.
+- Textos longos quebram proporcionalmente à janela.
+- Indicador TCP mostra quando contato está escrevendo.
 
 ## v1.68 — primeira mensagem visível na conversa
 - Primeira mensagem recebida aparece quando app abre conversa automaticamente.

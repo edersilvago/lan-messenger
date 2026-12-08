@@ -8,6 +8,7 @@ from typing import Callable  # typing p/ rodar no 3.8 (abc só vale em anotaçã
 from . import config, crypto, protocol
 
 OnMessage = Callable[[dict, str], None]  # (msg, sender_ip)
+OnTyping = Callable[[dict, str], None]  # (sinal, sender_ip)
 OnHello = Callable[[], dict]  # retorna o beacon local (resposta ao hello TCP)
 
 
@@ -15,11 +16,13 @@ class ChatServer:
     def __init__(self, on_message: OnMessage | None = None,
                  tcp_port: int | None = None,
                  key: bytes | None = None,
-                 on_hello: OnHello | None = None):
+                 on_hello: OnHello | None = None,
+                 on_typing: OnTyping | None = None):
         self.on_message = on_message or (lambda msg, ip: None)
         self.tcp_port = tcp_port or config.TCP_CHAT_PORT
         self.key = key  # PSK AES-GCM; mutável p/ troca em runtime
         self.on_hello = on_hello
+        self.on_typing = on_typing
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self._sock: socket.socket | None = None
@@ -70,6 +73,10 @@ class ChatServer:
                 except OSError:
                     pass
                 return
+            if kind == "typing":
+                if self.on_typing:
+                    self.on_typing(msg, ip)
+                return
             if kind != "msg":
                 return
             try:
@@ -99,6 +106,14 @@ def send_message(ip: str, text: str, from_name: str = "", from_user: str = "",
         if ack.get("type") != "ack" or ack.get("id") != msg["id"]:
             raise ConnectionError(f"ACK inválido de {ip}: {ack}")
     return msg["id"]
+
+
+def send_typing(ip: str, active: bool, tcp_port: int | None = None,
+                key: bytes | None = None, timeout: float = 1.5) -> None:
+    """Envia sinal efêmero de digitação sem criar mensagem ou ACK."""
+    port = tcp_port or config.TCP_CHAT_PORT
+    with socket.create_connection((ip, port), timeout=timeout) as sock:
+        crypto.send_obj(sock, protocol.make_typing(active), key, timeout=timeout)
 
 
 def fetch_presence(ip: str, from_name: str = "", from_user: str = "",

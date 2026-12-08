@@ -22,19 +22,24 @@ def main() -> None:
     # 1. hello TCP: responde o beacon sem virar mensagem de chat
     port = _free_port()
     got_msg: list = []
+    got_typing: list = []
     beacon = {"type": "beacon", "name": "PC-B", "user": "b",
               "display": "PC-B", "dept": "Geral", "status": "online",
               "ts": time.time()}
     srv = chat.ChatServer(on_message=lambda m, ip: got_msg.append(m),
                           tcp_port=port,
+                          on_typing=lambda m, ip: got_typing.append((m, ip)),
                           on_hello=lambda: dict(beacon)).start()
     time.sleep(0.3)
     reply = chat.fetch_presence("127.0.0.1", from_name="A", from_user="a",
                                 tcp_port=port, timeout=3.0, key=None)
     assert reply.get("type") == "beacon" and reply.get("name") == "PC-B", reply
     assert got_msg == [], got_msg  # hello não abre conversa
+    chat.send_typing("127.0.0.1", True, tcp_port=port, key=None)
+    time.sleep(0.1)
+    assert got_typing and got_typing[-1][0]["active"] is True, got_typing
     srv.stop()
-    print("OK hello TCP (beacon sem mensagem)")
+    print("OK hello/typing TCP (sem mensagem de chat)")
 
     # 2. note_tcp_beacon registra e limpa o 'sinal fraco'
     d = discovery.Discovery(name="X", user="x", udp_port=50982, ranges=[],

@@ -25,6 +25,8 @@ def main() -> None:
     assert len(m3["reply"]["name"]) == 80
     assert len(m3["reply"]["text"]) == 300
     assert m3["id"] and m3["type"] == "msg"
+    typing = protocol.make_typing(True)
+    assert typing == {"type": "typing", "active": True}, typing
     print("OK protocolo (reply opcional + limites)")
 
     # 2. banco: citação ligada à mensagem e por peer

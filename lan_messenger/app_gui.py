@@ -338,6 +338,8 @@ texto viram emoji após envio (sem alterar URLs).
   online após mensagem entregue, sem aumentar tráfego UDP.
 - v1.68: primeira mensagem recebida aparece na conversa mesmo sem histórico
   recente habilitado.
+- v1.69: balões ficam compactos e alinhados como no WhatsApp; indicador de
+  digitação informa quando contato está escrevendo.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -835,8 +837,8 @@ def split_url_segments(text: str) -> list[tuple[str, str]]:
 def bubble_max_w(parent: tk.Misc) -> int:
     """Largura de quebra do balão proporcional à janela (v1.32).
 
-    94% da largura real, mínimo 300 px: texto longo usa quase toda a
-    conversa em qualquer tamanho, sem teto fixo na janela maximizada.
+    72% da largura real, mínimo 240 px: mantém aparência compacta do
+    WhatsApp e preserva espaço para mensagens longas.
     """
     w = 0
     try:
@@ -850,7 +852,7 @@ def bubble_max_w(parent: tk.Misc) -> int:
             w = 0
     if w <= 1:
         return 380
-    return max(300, int(w * 0.94))
+    return max(240, int(w * 0.72))
 
 
 def _chat_role(widget, role: str):
@@ -872,10 +874,13 @@ def _theme_color(value):
 def _selectable_text(parent, text: str, max_w: int, font_px: int,
                      foreground, background, role: str = "body"):
     """Cria texto selecionável sem permitir edição do balão."""
-    chars = max(24, int(max_w / max(1, font_px * 0.55)))
-    lines = max(1, (len(str(text)) + chars - 1) // chars)
+    chars = max(8, int(max_w / max(1, font_px * 0.55)))
+    raw_lines = str(text).splitlines() or [""]
+    natural_chars = max(8, min(chars, max(len(line) for line in raw_lines) + 1))
+    lines = max(1, sum(max(1, (len(line) + chars - 1) // chars)
+                       for line in raw_lines))
     widget = tk.Text(
-        parent, height=lines, width=chars, wrap="char",
+        parent, height=lines, width=natural_chars, wrap="char",
         font=ctk.CTkFont(size=font_px), fg=_theme_color(foreground),
         bg=_theme_color(background), relief="flat", borderwidth=0,
         highlightthickness=0, padx=4, pady=2, cursor="xterm",
@@ -900,6 +905,7 @@ def _selectable_text(parent, text: str, max_w: int, font_px: int,
     widget._selectable_text = True
     widget._bubble_wrap = 1.0
     widget._bubble_font_px = font_px
+    widget._bubble_natural_chars = natural_chars
     widget._bubble_text = str(text)
     _chat_role(widget, role)
     return widget
@@ -1038,7 +1044,10 @@ def rewrap_bubbles(scroll, max_w: int | None = None) -> int:
                 wrap = max(120, int(max_w * float(frac)))
                 if getattr(w, "_selectable_text", False):
                     px = int(getattr(w, "_bubble_font_px", 13))
-                    w.configure(width=max(24, int(wrap / max(1, px * 0.55))))
+                    max_chars = max(8, int(wrap / max(1, px * 0.55)))
+                    natural = int(getattr(w, "_bubble_natural_chars",
+                                          max_chars))
+                    w.configure(width=min(natural, max_chars))
                 else:
                     w.configure(wraplength=wrap)
                 quote = getattr(w, "_quote_frame", None)
@@ -1370,6 +1379,7 @@ class ChatWindow:
         self.entry.bind("<Control-Return>", lambda e: self._on_key("Control-Return"))
         self.entry.bind("<Control-v>", self._on_paste, add="+")
         self.entry.bind("<Control-V>", self._on_paste, add="+")
+        self.entry.bind("<KeyRelease>", self._on_typing_key, add="+")
         self.focused = False
         self.win.bind("<FocusIn>", lambda e: setattr(self, "focused", True))
         self.win.bind("<FocusOut>", lambda e: setattr(self, "focused", False))
@@ -1388,6 +1398,8 @@ class ChatWindow:
         self._last_date = ""
         self._pending: dict[str, object] = {}      # mid -> linha do balão
         self._pending_ts: dict[str, str] = {}
+        self._typing_active = False
+        self._typing_clear_job = None
         self._history_rows: list[tuple] = []
         self._history_index = 0
         self._history_loading = False
@@ -1695,6 +1707,28 @@ class ChatWindow:
         except tk.TclError:
             pass
 
+    def show_typing(self) -> None:
+        """Exibe aviso temporário de digitação do contato."""
+        try:
+            name = roster.label_of(self.app.selected_info(self.ip))
+            self.status_msg_label.configure(text=f"{name} está escrevendo...")
+            if self._typing_clear_job is not None:
+                self.win.after_cancel(self._typing_clear_job)
+            self._typing_clear_job = self.win.after(
+                4000, lambda: self.update_status_line(
+                    self.app.selected_info(self.ip)))
+        except tk.TclError:
+            pass
+
+    def hide_typing(self) -> None:
+        try:
+            if self._typing_clear_job is not None:
+                self.win.after_cancel(self._typing_clear_job)
+                self._typing_clear_job = None
+            self.update_status_line(self.app.selected_info(self.ip))
+        except tk.TclError:
+            pass
+
     def _announce(self) -> None:
         """Sempre traz à frente + pisca se sem foco (novas mensagens)."""
         try:
@@ -1709,6 +1743,31 @@ class ChatWindow:
             self.send()
             return "break"
         return None
+
+    def _on_typing_key(self, _event=None) -> None:
+        """Notifica peer apenas ao iniciar ou parar digitação."""
+        try:
+            active = bool(self.entry.get("1.0", "end-1c").strip())
+        except tk.TclError:
+            return
+        if active == self._typing_active:
+            return
+        self._typing_active = active
+        threading.Thread(
+            target=self._send_typing_signal, args=(active,), daemon=True).start()
+
+    def _stop_typing(self) -> None:
+        if not getattr(self, "_typing_active", False):
+            return
+        self._typing_active = False
+        threading.Thread(
+            target=self._send_typing_signal, args=(False,), daemon=True).start()
+
+    def _send_typing_signal(self, active: bool) -> None:
+        try:
+            chat.send_typing(self.ip, active, key=self.app.key)
+        except (OSError, TimeoutError):
+            pass
 
     def _on_paste(self, _event=None) -> str | None:
         """Ctrl+V: cola texto da área de transferência; só vira imagem se não houver texto."""
@@ -1745,6 +1804,7 @@ class ChatWindow:
         info = self.app.selected_info(self.ip)
         reply = self._reply
         self.entry.delete("1.0", "end")
+        self._stop_typing()
         self.app.touch()
         offline = str(info.get("status", "online")) == "offline"
         # v1.37: salva/exibe na hora; socket + ACK ficam no worker da fila.
@@ -2117,9 +2177,10 @@ class App:
             pass  # já preenchidos
         threading.Thread(target=self._autodetect_ids, daemon=True).start()
         self.key = crypto.get_key(self.settings)
-        self.chat_server = chat.ChatServer(on_message=self.on_msg_threadsafe,
-                                           key=self.key,
-                                           on_hello=self.disc.local_beacon).start()
+        self.chat_server = chat.ChatServer(
+            on_message=self.on_msg_threadsafe,
+            on_typing=self.on_typing_threadsafe,
+            key=self.key, on_hello=self.disc.local_beacon).start()
         self.file_server = files.FileServer(
             inbox=self.settings.inbox_dir, on_file=self.on_file_threadsafe,
             on_request=self._file_request, key=self.key).start()
@@ -3336,6 +3397,18 @@ class App:
 
     def on_msg_threadsafe(self, msg: dict, ip: str) -> None:
         self._ui_call(self._on_msg, msg, ip)
+
+    def on_typing_threadsafe(self, msg: dict, ip: str) -> None:
+        self._ui_call(self._on_typing, msg, ip)
+
+    def _on_typing(self, msg: dict, ip: str) -> None:
+        w = self.chat_windows.get(ip)
+        if w is None:
+            return
+        if bool(msg.get("active")):
+            w.show_typing()
+        else:
+            w.hide_typing()
 
     def _bring_to_front(self) -> None:
         """Traz a principal para frente (clique na notificação/toast)."""

@@ -111,13 +111,13 @@ def main() -> None:
 
         assert app_gui.bubble_max_w(W(1)) == 380          # sem medida: padrão
         assert app_gui.bubble_max_w(W(0)) == 380
-        assert app_gui.bubble_max_w(W(600)) == 564        # 94% de 600
-        assert app_gui.bubble_max_w(W(1366)) == 1284      # notebook HD
-        assert app_gui.bubble_max_w(W(1920)) == 1804      # sem teto fixo
-        assert app_gui.bubble_max_w(W(3840)) == 3609      # monitor 4K
-        assert app_gui.bubble_max_w(W(300)) == 300        # piso (94% = 282)
+        assert app_gui.bubble_max_w(W(600)) == 432        # 72% de 600
+        assert app_gui.bubble_max_w(W(1366)) == 983       # notebook HD
+        assert app_gui.bubble_max_w(W(1920)) == 1382      # sem teto fixo
+        assert app_gui.bubble_max_w(W(3840)) == 2764      # monitor 4K
+        assert app_gui.bubble_max_w(W(300)) == 240        # piso (72% = 216)
         # sem medida própria: cai na janela pai
-        assert app_gui.bubble_max_w(W(0, W(1000))) == 940
+        assert app_gui.bubble_max_w(W(0, W(1000))) == 720
         # rewrap: rótulos marcados acompanham a nova largura
         n = app_gui.rewrap_bubbles(host, 600)
         assert n >= 2, n
@@ -134,8 +134,9 @@ def main() -> None:
         assert wraps, "nenhum rotulo marcado para rewrap"
         for lbl, frac in wraps:
             if getattr(lbl, "_selectable_text", False):
-                expected = max(24, int(max(120, int(600 * frac)) /
-                                      max(1, lbl._bubble_font_px * 0.55)))
+                max_chars = max(8, int(max(120, int(600 * frac)) /
+                                       max(1, lbl._bubble_font_px * 0.55)))
+                expected = min(int(lbl._bubble_natural_chars), max_chars)
                 assert int(lbl.cget("width")) == expected
             else:
                 assert int(str(lbl.cget("wraplength"))) == max(120, int(600 * frac))
