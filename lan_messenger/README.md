@@ -433,6 +433,7 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
 - v1.66: carimbo fica à esquerda nas mensagens recebidas e à direita nas mensagens enviadas.
 - v1.67: presença TCP recupera contatos offline conhecidos e mantém contato online após mensagem entregue, sem aumentar tráfego UDP.
   a mensagem fica na fila local e é entregue quando o contato voltar online.
+- v1.68: primeira mensagem recebida aparece na conversa mesmo sem histórico recente habilitado.
 
 ## Limites do P2P puro (por arquitetura, não por falta)
 
