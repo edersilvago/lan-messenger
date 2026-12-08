@@ -269,15 +269,17 @@ def main() -> None:
             return True
 
     class Chat:
-        def __init__(self):
+        def __init__(self, history_rows=()):
             self.win = Win()
             self.focused = False
             self.calls = []
+            self._history_rows = list(history_rows)
 
         def incoming(self, *args, **kwargs):
             self.calls.append((args, kwargs))
 
-    def make_app(inserted: bool, behavior: str = "foreground"):
+    def make_app(inserted: bool, behavior: str = "foreground",
+                 history_rows=()):
         app = SimpleNamespace()
         app.store = Store(inserted)
         app.settings = SimpleNamespace(
@@ -297,7 +299,7 @@ def main() -> None:
 
         def open_chat(ip, minimized=False):
             app.opened.append((ip, minimized))
-            app.chat_windows[ip] = Chat()
+            app.chat_windows[ip] = Chat(history_rows)
 
         app.open_chat = open_chat
         app._flash_chat_window = lambda chat: app.flashed.append(chat)
@@ -307,12 +309,20 @@ def main() -> None:
     app_gui.App._on_msg(duplicate, {"id": "m1", "text": "oi"}, "10.0.0.2")
     assert duplicate.chat_windows == {}
 
-    fresh = make_app(True)
+    fresh = make_app(True, history_rows=[
+        ("in", "nova", "08/12/2026 - 11:29:29", "m2", False, None)])
     app_gui.App._on_msg(fresh, {"id": "m2", "text": "nova"}, "10.0.0.2")
     calls = fresh.chat_windows["10.0.0.2"].calls
     assert len(calls) == 1 and calls[0][1]["append_history"] is False, calls
     assert fresh.touches == 0, "mensagem recebida não é atividade do usuário"
     print("OK reentrega e primeira abertura não duplicam mensagem")
+
+    no_recent = make_app(True)
+    app_gui.App._on_msg(no_recent, {"id": "m-recent-off", "text": "primeira"},
+                        "10.0.0.2")
+    no_recent_calls = no_recent.chat_windows["10.0.0.2"].calls
+    assert no_recent_calls[0][1]["append_history"] is True, no_recent_calls
+    print("OK primeira mensagem aparece sem histórico recente")
 
     minimized = make_app(True, behavior="minimize")
     app_gui.App._on_msg(minimized, {"id": "m3", "text": "abre"}, "10.0.0.3")

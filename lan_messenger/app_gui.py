@@ -336,6 +336,8 @@ texto viram emoji após envio (sem alterar URLs).
   mensagens enviadas.
 - v1.67: presença TCP recupera contatos offline conhecidos e mantém contato
   online após mensagem entregue, sem aumentar tráfego UDP.
+- v1.68: primeira mensagem recebida aparece na conversa mesmo sem histórico
+  recente habilitado.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -3420,10 +3422,12 @@ class App:
                        announce=not focus_mode)
         else:
             self.open_chat(ip, minimized=focus_mode)
-            self.chat_windows[ip].incoming(text, self.selected_info(ip),
-                                           mid=mid, reply=reply,
-                                           append_history=False,
-                                           announce=not focus_mode)
+            w = self.chat_windows[ip]
+            loaded = any(len(row) > 3 and row[3] == mid
+                         for row in getattr(w, "_history_rows", ()))
+            w.incoming(text, self.selected_info(ip), mid=mid, reply=reply,
+                      append_history=not loaded,
+                      announce=not focus_mode)
         if focus_mode:
             self._flash_chat_window(self.chat_windows[ip])
         if not focus_mode and self._in_tray and self.tray is not None:

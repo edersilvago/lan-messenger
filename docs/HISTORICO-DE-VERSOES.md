@@ -1,6 +1,12 @@
 # Histórico de versões
 
-Versão atual: **v1.67**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.68**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.68 — primeira mensagem visível na conversa
+- Primeira mensagem recebida aparece quando app abre conversa automaticamente.
+- Histórico recente desativado não descarta mensagem recebida.
+- Histórico carregado não duplica mensagem já renderizada.
+- Protocolo, persistência e rede permanecem inalterados.
 
 ## v1.67 — presença resiliente sem ampliar tráfego
 - Hello TCP recupera contatos conhecidos já marcados offline.

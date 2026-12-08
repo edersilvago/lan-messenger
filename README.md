@@ -62,6 +62,7 @@ Compatível com Windows 7 SP1 / 8 / 8.1 / 10 / 11 (64 bits), com instaladores de
 - **Selecionar mensagens**: arraste sobre qualquer parte do texto do balão e use Ctrl+C; links permanecem clicáveis (v1.65).
 - **Carimbo alinhado ao sentido**: mensagens recebidas mostram hora à esquerda; mensagens enviadas mostram hora à direita (v1.66).
 - **Presença resiliente**: contatos conhecidos podem ser recuperados por TCP quando UDP falha, sem varrer a rede (v1.67).
+- **Primeira mensagem visível**: conversa aberta por mensagem recebida não perde primeira mensagem quando histórico recente está desativado (v1.68).
 - **Mensagem para contato offline**: a mensagem fica na fila local e sai sozinha quando o colega aparece online (marca `(pendente)` vira tique) - o remetente precisa estar com o app aberto (v1.29).
 - **Log de erros**: falhas internas vão para `%APPDATA%\LANMessenger\logs\crash.log` com data, hora e traceback; aviso no rodapé e botão para abrir a pasta (v1.28).
 - **Instaladores versionados**: Inno Setup gera `Setup_LANMessenger_win10_11_vX.Y.exe` e `Setup_LANMessenger_win7_81_vX.Y.exe` com firewall e desinstalação completos.
