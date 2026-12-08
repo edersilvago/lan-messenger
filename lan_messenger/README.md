@@ -434,6 +434,7 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
 - v1.67: presença TCP recupera contatos offline conhecidos e mantém contato online após mensagem entregue, sem aumentar tráfego UDP.
   a mensagem fica na fila local e é entregue quando o contato voltar online.
 - v1.68: primeira mensagem recebida aparece na conversa mesmo sem histórico recente habilitado.
+- v1.69: balões ficam compactos e alinhados como no WhatsApp; indicador de digitação informa quando contato está escrevendo.
 
 ## Limites do P2P puro (por arquitetura, não por falta)
 
