@@ -4,7 +4,7 @@
 
 A tela “Enviar Mensagem em Massa” ficava com texto e destinatários na mesma
 coluna, exigindo rolagem excessiva. Não havia um seletor rápido para marcar
-todos/nenhum/online/offline de uma vez, diferentemente do Softros LAN Messenger.
+todos/nenhum/online/offline de uma vez, sem exigir seleção individual.
 
 ## Falha reproduzida
 

@@ -52,7 +52,7 @@ Compatível com Windows 7 SP1 / 8 / 8.1 / 10 / 11 (64 bits), com instaladores de
 - **Instalação sem extração temporária**: dependências ficam na pasta do aplicativo, evitando falhas ao carregar `python313.dll` em `_MEI` (v1.55).
 - **Menos tráfego na VPN**: o beacon periódico anuncia somente para colegas já conhecidos; a varredura completa de todas as faixas ocorre apenas a cada ~2 minutos (v1.56).
 - **Envio em massa para offline**: checkbox “Incluir usuários offline” na tela de mensagem em massa; a mensagem fica na fila local e é entregue quando o contato voltar (v1.57).
-- **Tela de massa redesignada**: texto à esquerda, destinatários à direita com botão “Selecionar” (Todos / Nenhum / Online / Offline), igual ao Softros (v1.58).
+- **Tela de massa redesignada**: texto à esquerda, destinatários à direita com botão “Selecionar” (Todos / Nenhum / Online / Offline) (v1.58).
 - **Tela única de massa**: a mesma tela é usada de qualquer lugar (grupo, contato, menu principal); a flag do grupo marca todos os membros e os offline aparecem para envio (v1.59).
 - **Tela de massa organizada**: grupos sem membros online são ocultados quando “Incluir usuários offline” está desmarcado, evitando grupos vazios com “(0)” e deixando a lista sempre limpa (v1.60).
 - **Colar texto como texto**: Ctrl+V na conversa cola texto de Word/Excel/Notepad/navegador; apenas prints de tela (sem texto) viram imagem (v1.61).

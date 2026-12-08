@@ -75,7 +75,7 @@ Versão atual: **v1.70**. Cada versão traz mudanças visíveis ao usuário; o b
 ## v1.58 — tela de envio em massa redesignada
 - Texto da mensagem à esquerda, destinatários à direita com rolagem própria.
 - Botão “Selecionar” com opções Todos / Nenhum / Online / Offline para marcar
-  contatos rapidamente, igual ao Softros LAN Messenger.
+  contatos rapidamente, com seleção por grupo e status.
 - Checkbox “Incluir usuários offline” mantido.
 - Protocolo P2P, SQLite, mensagens, notificações, transferências e regras de
   negócio permanecem inalterados.
