@@ -1,6 +1,10 @@
 # Histórico de versões
 
-Versão atual: **v1.69**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.70**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.70 — indicador contínuo de digitação
+- Heartbeat TCP mantém aviso ativo durante textos longos.
+- Aviso desaparece quando contato apaga texto, envia mensagem ou fica sem sinal.
 
 ## v1.69 — balões compactos e indicador de digitação
 - Balões recebidos ficam à esquerda e enviados à direita.

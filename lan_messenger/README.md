@@ -435,6 +435,7 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
   a mensagem fica na fila local e é entregue quando o contato voltar online.
 - v1.68: primeira mensagem recebida aparece na conversa mesmo sem histórico recente habilitado.
 - v1.69: balões ficam compactos e alinhados como no WhatsApp; indicador de digitação informa quando contato está escrevendo.
+- v1.70: indicador de digitação envia heartbeat durante textos longos e só desaparece quando contato para ou envia a mensagem.
 
 ## Limites do P2P puro (por arquitetura, não por falta)
 

@@ -340,6 +340,8 @@ texto viram emoji após envio (sem alterar URLs).
   recente habilitado.
 - v1.69: balões ficam compactos e alinhados como no WhatsApp; indicador de
   digitação informa quando contato está escrevendo.
+- v1.70: indicador de digitação envia heartbeat durante textos longos e só
+  desaparece quando contato para ou envia a mensagem.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -1399,6 +1401,7 @@ class ChatWindow:
         self._pending: dict[str, object] = {}      # mid -> linha do balão
         self._pending_ts: dict[str, str] = {}
         self._typing_active = False
+        self._typing_heartbeat_job = None
         self._typing_clear_job = None
         self._history_rows: list[tuple] = []
         self._history_index = 0
@@ -1470,6 +1473,7 @@ class ChatWindow:
             pass
 
     def _on_close(self) -> None:
+        self._stop_typing()
         try:
             self.app.settings.chat_geometry = self.win.geometry()
             profile.save(self.app.profile, self.app.settings)
@@ -1753,13 +1757,52 @@ class ChatWindow:
         if active == self._typing_active:
             return
         self._typing_active = active
+        if not active:
+            self._cancel_typing_heartbeat()
         threading.Thread(
             target=self._send_typing_signal, args=(active,), daemon=True).start()
+        if active:
+            self._schedule_typing_heartbeat()
+
+    def _schedule_typing_heartbeat(self) -> None:
+        try:
+            if self._typing_heartbeat_job is not None:
+                self.win.after_cancel(self._typing_heartbeat_job)
+            self._typing_heartbeat_job = self.win.after(
+                2000, self._typing_heartbeat)
+        except tk.TclError:
+            self._typing_heartbeat_job = None
+
+    def _typing_heartbeat(self) -> None:
+        self._typing_heartbeat_job = None
+        if not self._typing_active:
+            return
+        try:
+            active = bool(self.entry.get("1.0", "end-1c").strip())
+        except tk.TclError:
+            return
+        if not active:
+            self._stop_typing()
+            return
+        threading.Thread(
+            target=self._send_typing_signal, args=(True,), daemon=True).start()
+        self._schedule_typing_heartbeat()
+
+    def _cancel_typing_heartbeat(self) -> None:
+        try:
+            job = getattr(self, "_typing_heartbeat_job", None)
+            if job is not None:
+                self.win.after_cancel(job)
+                self._typing_heartbeat_job = None
+        except tk.TclError:
+            self._typing_heartbeat_job = None
 
     def _stop_typing(self) -> None:
         if not getattr(self, "_typing_active", False):
+            self._cancel_typing_heartbeat()
             return
         self._typing_active = False
+        self._cancel_typing_heartbeat()
         threading.Thread(
             target=self._send_typing_signal, args=(False,), daemon=True).start()
 
