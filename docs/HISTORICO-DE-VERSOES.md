@@ -1,6 +1,11 @@
 # Histórico de versões
 
-Versão atual: **v1.70**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.71**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.71 — caixa de emojis ampliada
+- Caixa de emojis pode ser redimensionada.
+- Botão “Todos os emojis” abre catálogo Unicode amplo.
+- Botão “Emojis básicos” retorna à grade rápida.
 
 ## v1.70 — indicador contínuo de digitação
 - Heartbeat TCP mantém aviso ativo durante textos longos.

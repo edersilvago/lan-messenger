@@ -12,6 +12,8 @@ def main() -> None:
     assert len(app_gui.EMOJIS) >= 60, len(app_gui.EMOJIS)
     assert "😊" in app_gui.EMOJIS and "👍" in app_gui.EMOJIS
     assert "🎉" in app_gui.EMOJIS and "❤️" in app_gui.EMOJIS
+    assert len(app_gui.ALL_EMOJIS) > len(app_gui.EMOJIS)
+    assert "😀" in app_gui.ALL_EMOJIS
     print(f"OK grade ({len(app_gui.EMOJIS)} emojis)")
 
     # v1.39: atalhos de texto viram emoji após envio

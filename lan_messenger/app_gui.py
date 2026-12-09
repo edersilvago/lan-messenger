@@ -342,6 +342,8 @@ texto viram emoji após envio (sem alterar URLs).
   digitação informa quando contato está escrevendo.
 - v1.70: indicador de digitação envia heartbeat durante textos longos e só
   desaparece quando contato para ou envia a mensagem.
+- v1.71: caixa de emojis pode ser redimensionada e oferece catálogo amplo
+  com a opção “Todos os emojis”.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -1263,12 +1265,28 @@ EMOJIS = (
 )
 
 
+def _all_unicode_emojis() -> tuple[str, ...]:
+    """Catálogo amplo de emojis Unicode disponíveis no sistema."""
+    chars = list(EMOJIS)
+    for start, end in ((0x1F000, 0x1FAFF), (0x2300, 0x23FF),
+                       (0x2600, 0x27BF), (0x2B00, 0x2BFF)):
+        for codepoint in range(start, end + 1):
+            ch = chr(codepoint)
+            if unicodedata.name(ch, ""):
+                chars.append(ch)
+    return tuple(dict.fromkeys(chars))
+
+
+ALL_EMOJIS = _all_unicode_emojis()
+
+
 def open_emoji_picker(parent: tk.Misc, entry, cols: int = 12) -> None:
-    """Grade de emojis: clica e insere no campo de texto (vale Win+. também)."""
+    """Grade redimensionável de emojis, com catálogo amplo opcional."""
     win = ctk.CTkToplevel(parent)
     win.title("Emojis")
-    win.geometry("420x300")
-    win.resizable(False, False)
+    win.geometry("720x620")
+    win.minsize(420, 300)
+    win.resizable(True, True)
     try:
         center_window(win, None)
     except tk.TclError:
@@ -1277,14 +1295,30 @@ def open_emoji_picker(parent: tk.Misc, entry, cols: int = 12) -> None:
         win.grab_set()
     except tk.TclError:
         pass
+    toolbar = ctk.CTkFrame(win, fg_color="transparent")
+    toolbar.pack(fill="x", padx=8, pady=(8, 0))
     grid = ctk.CTkScrollableFrame(win)
     grid.pack(fill="both", expand=True, padx=8, pady=8)
-    for i, ch in enumerate(EMOJIS):
-        ctk.CTkButton(grid, text=ch, width=36, height=36,
-                      fg_color="transparent", text_color=("black", "white"),
-                      font=ctk.CTkFont(size=18),
-                      command=lambda c=ch: _emoji_pick(win, entry, c)
-                      ).grid(row=i // cols, column=i % cols, padx=1, pady=1)
+
+    def render(catalog: tuple[str, ...], show_all: bool) -> None:
+        for child in grid.winfo_children():
+            child.destroy()
+        toggle.configure(text="Emojis básicos" if show_all else "Todos os emojis")
+        for i, ch in enumerate(catalog):
+            ctk.CTkButton(
+                grid, text=ch, width=36, height=36,
+                fg_color="transparent", text_color=("black", "white"),
+                font=ctk.CTkFont(size=18),
+                command=lambda c=ch: _emoji_pick(win, entry, c)
+            ).grid(row=i // cols, column=i % cols, padx=1, pady=1)
+
+    toggle = ctk.CTkButton(toolbar, text="Todos os emojis", width=140,
+                           command=lambda: render(
+                               ALL_EMOJIS if toggle.cget("text") ==
+                               "Todos os emojis" else EMOJIS,
+                               toggle.cget("text") == "Todos os emojis"))
+    toggle.pack(side="left")
+    render(EMOJIS, False)
     ctk.CTkButton(win, text="Fechar", width=100,
                   command=win.destroy).pack(pady=(0, 8))
 
