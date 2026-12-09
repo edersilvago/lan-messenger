@@ -1,6 +1,11 @@
 # Histórico de versões
 
-Versão atual: **v1.71**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.72**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.72 — catálogo de emojis sem travamento
+- Catálogo amplo renderiza em lotes de 80 botões.
+- Janela permanece responsiva durante carregamento.
+- Alternância para emojis básicos cancela renderização pendente.
 
 ## v1.71 — caixa de emojis ampliada
 - Caixa de emojis pode ser redimensionada.

@@ -344,6 +344,7 @@ texto viram emoji após envio (sem alterar URLs).
   desaparece quando contato para ou envia a mensagem.
 - v1.71: caixa de emojis pode ser redimensionada e oferece catálogo amplo
   com a opção “Todos os emojis”.
+- v1.72: catálogo amplo de emojis renderiza em lotes para não travar a janela.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -1299,18 +1300,43 @@ def open_emoji_picker(parent: tk.Misc, entry, cols: int = 12) -> None:
     toolbar.pack(fill="x", padx=8, pady=(8, 0))
     grid = ctk.CTkScrollableFrame(win)
     grid.pack(fill="both", expand=True, padx=8, pady=8)
+    render_state = {"token": 0, "job": None}
 
     def render(catalog: tuple[str, ...], show_all: bool) -> None:
+        render_state["token"] += 1
+        token = render_state["token"]
+        if render_state["job"] is not None:
+            try:
+                win.after_cancel(render_state["job"])
+            except tk.TclError:
+                pass
+            render_state["job"] = None
         for child in grid.winfo_children():
             child.destroy()
         toggle.configure(text="Emojis básicos" if show_all else "Todos os emojis")
-        for i, ch in enumerate(catalog):
-            ctk.CTkButton(
-                grid, text=ch, width=36, height=36,
-                fg_color="transparent", text_color=("black", "white"),
-                font=ctk.CTkFont(size=18),
-                command=lambda c=ch: _emoji_pick(win, entry, c)
-            ).grid(row=i // cols, column=i % cols, padx=1, pady=1)
+
+        def render_batch(start: int = 0) -> None:
+            if token != render_state["token"]:
+                return
+            try:
+                for i in range(start, min(start + 80, len(catalog))):
+                    ch = catalog[i]
+                    ctk.CTkButton(
+                        grid, text=ch, width=36, height=36,
+                        fg_color="transparent", text_color=("black", "white"),
+                        font=ctk.CTkFont(size=18),
+                        command=lambda c=ch: _emoji_pick(win, entry, c)
+                    ).grid(row=i // cols, column=i % cols, padx=1, pady=1)
+                next_index = start + 80
+                if next_index < len(catalog):
+                    render_state["job"] = win.after(
+                        1, lambda: render_batch(next_index))
+                else:
+                    render_state["job"] = None
+            except tk.TclError:
+                render_state["job"] = None
+
+        render_batch()
 
     toggle = ctk.CTkButton(toolbar, text="Todos os emojis", width=140,
                            command=lambda: render(
