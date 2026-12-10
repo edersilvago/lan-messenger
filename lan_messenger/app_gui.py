@@ -346,6 +346,7 @@ texto viram emoji após envio (sem alterar URLs).
   com a opção “Todos os emojis”.
 - v1.72: catálogo amplo de emojis renderiza em lotes para não travar a janela.
 - v1.73: arraste arquivos pode começar em qualquer área da janela de conversa.
+- v1.74: fechar conversa avisa sobre mensagens pendentes e arquivos em envio.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -1450,7 +1451,7 @@ class ChatWindow:
         bot = ctk.CTkFrame(self.win, fg_color="transparent")
         bot.pack(fill="x", padx=6, pady=6)
         ctk.CTkButton(bot, text="Fechar", width=100,
-                      command=self.win.destroy).pack(side="right")
+                      command=self._on_close).pack(side="right")
         ctk.CTkButton(bot, text="Enviar", width=100,
                       command=self.send).pack(side="right", padx=4)
         ctk.CTkButton(bot, text="😊", width=36,
@@ -1533,7 +1534,32 @@ class ChatWindow:
         except Exception:
             pass
 
+    def _pending_delivery_counts(self) -> tuple[int, int]:
+        """Retorna mensagens pendentes e arquivos ainda sem confirmação."""
+        pending_messages = len(self._pending)
+        try:
+            pending_messages = max(
+                pending_messages, len(self.app.store.pending_ids(self.ip)))
+        except Exception:
+            pass
+        pending_files = 1 if getattr(self, "_sending", False) else 0
+        return pending_messages, pending_files
+
     def _on_close(self) -> None:
+        pending_messages, pending_files = self._pending_delivery_counts()
+        if pending_messages or pending_files:
+            parts = []
+            if pending_messages:
+                parts.append(
+                    f"{pending_messages} mensagem(ns) ainda não entregue(s)")
+            if pending_files:
+                parts.append("arquivo(s) ainda em envio")
+            if not messagebox.askyesno(
+                    "Envio pendente",
+                    "Há " + " e ".join(parts) + ".\n"
+                    "Deseja fechar a conversa mesmo assim?",
+                    parent=self.win):
+                return
         self._stop_typing()
         try:
             self.app.settings.chat_geometry = self.win.geometry()

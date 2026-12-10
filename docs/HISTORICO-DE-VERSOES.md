@@ -1,6 +1,11 @@
 # Histórico de versões
 
-Versão atual: **v1.73**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.74**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.74 — aviso de envio pendente
+- Fechar conversa avisa quando há mensagens não entregues.
+- Fechar conversa avisa quando há arquivos ainda em envio.
+- Cancelar fechamento preserva janela e transferência.
 
 ## v1.73 — arraste de arquivos em toda conversa
 - Janela, histórico, balões, barra e controles aceitam arquivos arrastados.

@@ -296,6 +296,38 @@ def main() -> None:
     assert sw.g.startswith("+"), sw.g
     print("OK center_soon agenda uma vez")
 
+    # 9. fechamento conta mensagens e arquivos ainda não confirmados
+    close_stub = type("CloseStub", (), {})()
+    close_stub._pending = {"m1": object()}
+    close_stub._sending = True
+    close_stub.ip = "10.0.0.2"
+    close_stub.app = type(
+        "CloseApp", (), {
+            "store": type("CloseStore", (), {
+                "pending_ids": lambda self, _ip: {"m1", "m2"}
+            })()
+        })()
+    assert app_gui.ChatWindow._pending_delivery_counts(close_stub) == (2, 1)
+    empty_stub = type("EmptyStub", (), {})()
+    empty_stub._pending = {}
+    empty_stub._sending = False
+    empty_stub.ip = "10.0.0.2"
+    empty_stub.app = close_stub.app
+    assert app_gui.ChatWindow._pending_delivery_counts(empty_stub) == (2, 0)
+    print("OK contagem de pendências ao fechar")
+
+    old_askyesno = app_gui.messagebox.askyesno
+    try:
+        app_gui.messagebox.askyesno = lambda *args, **kwargs: False
+        close_stub.win = object()
+        close_stub._pending_delivery_counts = (
+            lambda: app_gui.ChatWindow._pending_delivery_counts(close_stub))
+        app_gui.ChatWindow._on_close(close_stub)
+        assert close_stub._sending is True
+    finally:
+        app_gui.messagebox.askyesno = old_askyesno
+    print("OK cancelamento preserva envio ao fechar")
+
     print("TESTE REPLY: PASSOU")
 
 

@@ -1,7 +1,7 @@
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(1, 73, 0, 0),
-    prodvers=(1, 73, 0, 0),
+    filevers=(1, 74, 0, 0),
+    prodvers=(1, 74, 0, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -16,11 +16,11 @@ VSVersionInfo(
           '040904B0',
           [StringStruct('CompanyName', 'Uso interno'),
           StringStruct('FileDescription', 'LAN Messenger'),
-          StringStruct('FileVersion', '1.73'),
+          StringStruct('FileVersion', '1.74'),
           StringStruct('InternalName', 'LANMessenger'),
           StringStruct('OriginalFilename', 'LANMessenger.exe'),
           StringStruct('ProductName', 'LAN Messenger'),
-          StringStruct('ProductVersion', '1.73')])
+          StringStruct('ProductVersion', '1.74')])
       ]
     ),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])
