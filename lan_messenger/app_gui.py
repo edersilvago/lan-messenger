@@ -345,6 +345,7 @@ texto viram emoji após envio (sem alterar URLs).
 - v1.71: caixa de emojis pode ser redimensionada e oferece catálogo amplo
   com a opção “Todos os emojis”.
 - v1.72: catálogo amplo de emojis renderiza em lotes para não travar a janela.
+- v1.73: arraste arquivos pode começar em qualquer área da janela de conversa.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -1549,6 +1550,8 @@ class ChatWindow:
             self.scroll, text=line, text_color="gray",
             font=ctk.CTkFont(size=max(8, px - 2))), "system")
         lbl.pack(pady=2)
+        if hasattr(self, "_dnd_files"):
+            self._register_drop_targets(self.win)
 
     def _dated(self, direction: str, text: str, ts: str, name: str = "",
                mid: str = "", pending: bool = False,
@@ -1571,6 +1574,8 @@ class ChatWindow:
             except Exception:
                 pass
             self._bind_bubble_menu(row, direction, text, name)
+        if hasattr(self, "_dnd_files"):
+            self._register_drop_targets(row)
         scroll_end(self.scroll)
 
     def _render_history_batch(self) -> None:
@@ -1713,6 +1718,8 @@ class ChatWindow:
         px = chatview.font_px(self.app.settings.font_size)
         build_file_card(self.scroll, name, clock, direction,
                         lambda p=path: self._open_containing(p), px)
+        if hasattr(self, "_dnd_files"):
+            self._register_drop_targets(self.scroll)
         scroll_end(self.scroll)
 
     def incoming(self, text: str, info: dict, mid: str = "",
@@ -2109,9 +2116,22 @@ class ChatWindow:
         except ImportError:
             return  # sem tkdnd: botão Enviar Arquivo(s) continua valendo
         try:
-            self.entry.drop_target_register(DND_FILES)
-            self.entry.dnd_bind("<<Drop>>", self._on_drop)
+            self._dnd_files = DND_FILES
+            self._register_drop_targets(self.win)
         except tk.TclError:
+            pass
+
+    def _register_drop_targets(self, widget) -> None:
+        """Registra janela e todos os filhos atuais como alvos de arquivos."""
+        try:
+            widget.drop_target_register(self._dnd_files)
+            widget.dnd_bind("<<Drop>>", self._on_drop)
+        except (tk.TclError, AttributeError):
+            pass
+        try:
+            for child in widget.winfo_children():
+                self._register_drop_targets(child)
+        except (tk.TclError, AttributeError):
             pass
 
     def _on_drop(self, event) -> None:

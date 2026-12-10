@@ -438,6 +438,7 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
 - v1.70: indicador de digitação envia heartbeat durante textos longos e só desaparece quando contato para ou envia a mensagem.
 - v1.71: caixa de emojis pode ser redimensionada e oferece catálogo amplo com a opção “Todos os emojis”.
 - v1.72: catálogo amplo de emojis renderiza em lotes para não travar a janela.
+- v1.73: arraste arquivos pode começar em qualquer área da janela de conversa.
 
 ## Limites do P2P puro (por arquitetura, não por falta)
 

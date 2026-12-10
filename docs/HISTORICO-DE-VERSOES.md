@@ -1,6 +1,10 @@
 # Histórico de versões
 
-Versão atual: **v1.72**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.73**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.73 — arraste de arquivos em toda conversa
+- Janela, histórico, balões, barra e controles aceitam arquivos arrastados.
+- Envio continua usando mesma validação e fluxo do botão de arquivos.
 
 ## v1.72 — catálogo de emojis sem travamento
 - Catálogo amplo renderiza em lotes de 80 botões.
