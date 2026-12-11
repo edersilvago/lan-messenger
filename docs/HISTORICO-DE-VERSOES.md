@@ -1,6 +1,11 @@
 # Histórico de versões
 
-Versão atual: **v1.74**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.75**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.75 — balões responsivos
+- Texto quebra entre palavras, sem separar palavras comuns.
+- Balões ocupam até 60% da conversa.
+- A largura acompanha todo redimensionamento da janela.
 
 ## v1.74 — aviso de envio pendente
 - Fechar conversa avisa quando há mensagens não entregues.

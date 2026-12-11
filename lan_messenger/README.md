@@ -440,6 +440,7 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
 - v1.72: catálogo amplo de emojis renderiza em lotes para não travar a janela.
 - v1.73: arraste arquivos pode começar em qualquer área da janela de conversa.
 - v1.74: fechar conversa avisa sobre mensagens pendentes e arquivos em envio.
+- v1.75: balões não quebram palavras e usam 20% de margem em cada lado.
 
 ## Limites do P2P puro (por arquitetura, não por falta)
 

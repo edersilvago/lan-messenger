@@ -10,6 +10,7 @@ import json
 import queue
 import os
 import re
+import textwrap
 import threading
 import time
 import tkinter as tk
@@ -347,6 +348,7 @@ texto viram emoji após envio (sem alterar URLs).
 - v1.72: catálogo amplo de emojis renderiza em lotes para não travar a janela.
 - v1.73: arraste arquivos pode começar em qualquer área da janela de conversa.
 - v1.74: fechar conversa avisa sobre mensagens pendentes e arquivos em envio.
+- v1.75: balões não quebram palavras e usam 20% de margem em cada lado.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -842,10 +844,9 @@ def split_url_segments(text: str) -> list[tuple[str, str]]:
 
 
 def bubble_max_w(parent: tk.Misc) -> int:
-    """Largura de quebra do balão proporcional à janela (v1.32).
+    """Largura do balão proporcional à janela, com 20% de margem por lado.
 
-    72% da largura real, mínimo 240 px: mantém aparência compacta do
-    WhatsApp e preserva espaço para mensagens longas.
+    60% da largura real deixa 20% livre em cada lado.
     """
     w = 0
     try:
@@ -859,7 +860,7 @@ def bubble_max_w(parent: tk.Misc) -> int:
             w = 0
     if w <= 1:
         return 380
-    return max(240, int(w * 0.72))
+    return max(240, int(w * 0.60))
 
 
 def _chat_role(widget, role: str):
@@ -883,11 +884,14 @@ def _selectable_text(parent, text: str, max_w: int, font_px: int,
     """Cria texto selecionável sem permitir edição do balão."""
     chars = max(8, int(max_w / max(1, font_px * 0.55)))
     raw_lines = str(text).splitlines() or [""]
-    natural_chars = max(8, min(chars, max(len(line) for line in raw_lines) + 1))
-    lines = max(1, sum(max(1, (len(line) + chars - 1) // chars)
-                       for line in raw_lines))
+    wrapped_lines = [
+        textwrap.wrap(line, width=chars, break_long_words=False,
+                      break_on_hyphens=False) or [""]
+        for line in raw_lines
+    ]
+    lines = max(1, sum(len(group) for group in wrapped_lines))
     widget = tk.Text(
-        parent, height=lines, width=natural_chars, wrap="char",
+        parent, height=lines, width=chars, wrap="word",
         font=ctk.CTkFont(size=font_px), fg=_theme_color(foreground),
         bg=_theme_color(background), relief="flat", borderwidth=0,
         highlightthickness=0, padx=4, pady=2, cursor="xterm",
@@ -912,7 +916,7 @@ def _selectable_text(parent, text: str, max_w: int, font_px: int,
     widget._selectable_text = True
     widget._bubble_wrap = 1.0
     widget._bubble_font_px = font_px
-    widget._bubble_natural_chars = natural_chars
+    widget._bubble_natural_chars = chars
     widget._bubble_text = str(text)
     _chat_role(widget, role)
     return widget
@@ -1052,9 +1056,7 @@ def rewrap_bubbles(scroll, max_w: int | None = None) -> int:
                 if getattr(w, "_selectable_text", False):
                     px = int(getattr(w, "_bubble_font_px", 13))
                     max_chars = max(8, int(wrap / max(1, px * 0.55)))
-                    natural = int(getattr(w, "_bubble_natural_chars",
-                                          max_chars))
-                    w.configure(width=min(natural, max_chars))
+                    w.configure(width=max_chars)
                 else:
                     w.configure(wraplength=wrap)
                 quote = getattr(w, "_quote_frame", None)
