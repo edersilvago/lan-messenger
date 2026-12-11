@@ -349,6 +349,7 @@ texto viram emoji após envio (sem alterar URLs).
 - v1.73: arraste arquivos pode começar em qualquer área da janela de conversa.
 - v1.74: fechar conversa avisa sobre mensagens pendentes e arquivos em envio.
 - v1.75: balões não quebram palavras e usam 20% de margem em cada lado.
+- v1.76: balões ampliados para ocupar até 68% da largura da conversa.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -846,7 +847,7 @@ def split_url_segments(text: str) -> list[tuple[str, str]]:
 def bubble_max_w(parent: tk.Misc) -> int:
     """Largura do balão proporcional à janela, com 20% de margem por lado.
 
-    60% da largura real deixa 20% livre em cada lado.
+    68% da largura real deixa margem confortável em cada lado.
     """
     w = 0
     try:
@@ -860,7 +861,7 @@ def bubble_max_w(parent: tk.Misc) -> int:
             w = 0
     if w <= 1:
         return 380
-    return max(240, int(w * 0.60))
+    return max(240, int(w * 0.68))
 
 
 def _chat_role(widget, role: str):

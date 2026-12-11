@@ -441,6 +441,7 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
 - v1.73: arraste arquivos pode começar em qualquer área da janela de conversa.
 - v1.74: fechar conversa avisa sobre mensagens pendentes e arquivos em envio.
 - v1.75: balões não quebram palavras e usam 20% de margem em cada lado.
+- v1.76: balões ampliados para ocupar até 68% da largura da conversa.
 
 ## Limites do P2P puro (por arquitetura, não por falta)
 

@@ -1,6 +1,10 @@
 # Histórico de versões
 
-Versão atual: **v1.75**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.76**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.76 — balões ampliados
+- Balões ocupam até 68% da largura da conversa.
+- A proporção vale para qualquer tamanho e redimensionamento da janela.
 
 ## v1.75 — balões responsivos
 - Texto quebra entre palavras, sem separar palavras comuns.

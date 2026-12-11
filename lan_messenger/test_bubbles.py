@@ -111,13 +111,13 @@ def main() -> None:
 
         assert app_gui.bubble_max_w(W(1)) == 380          # sem medida: padrão
         assert app_gui.bubble_max_w(W(0)) == 380
-        assert app_gui.bubble_max_w(W(600)) == 360        # 60% de 600
-        assert app_gui.bubble_max_w(W(1366)) == 819       # notebook HD
-        assert app_gui.bubble_max_w(W(1920)) == 1152      # sem teto fixo
-        assert app_gui.bubble_max_w(W(3840)) == 2304      # monitor 4K
-        assert app_gui.bubble_max_w(W(300)) == 240        # piso (60% = 180)
+        assert app_gui.bubble_max_w(W(600)) == 408        # 68% de 600
+        assert app_gui.bubble_max_w(W(1366)) == 928       # notebook HD
+        assert app_gui.bubble_max_w(W(1920)) == 1305      # sem teto fixo
+        assert app_gui.bubble_max_w(W(3840)) == 2611      # monitor 4K
+        assert app_gui.bubble_max_w(W(300)) == 240        # piso (68% = 204)
         # sem medida própria: cai na janela pai
-        assert app_gui.bubble_max_w(W(0, W(1000))) == 600
+        assert app_gui.bubble_max_w(W(0, W(1000))) == 680
         # rewrap: rótulos marcados acompanham a nova largura
         n = app_gui.rewrap_bubbles(host, 600)
         assert n >= 2, n
