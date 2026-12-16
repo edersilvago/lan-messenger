@@ -1,6 +1,11 @@
 # Histórico de versões
 
-Versão atual: **v1.76**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.77**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.77 — histórico em ordem alfabética
+- Lista de usuários ordenada pelo nome exibido.
+- Comparação ignora maiúsculas e minúsculas.
+- IP desempata nomes iguais.
 
 ## v1.76 — balões ampliados
 - Balões ocupam até 68% da largura da conversa.

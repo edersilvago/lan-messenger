@@ -12,6 +12,19 @@ from collections.abc import Callable
 import customtkinter as ctk
 
 
+def sort_history_peers(peers: list[str],
+                       label_of: Callable[[str], str]) -> list[str]:
+    """Ordena contatos do histórico pelo nome exibido, sem diferenciar caixa."""
+    def key(peer: str) -> tuple[str, str]:
+        try:
+            label = str(label_of(peer))
+        except Exception:
+            label = peer
+        return label.casefold(), peer.casefold()
+
+    return sorted(peers, key=key)
+
+
 class HistoryWindow:
     def __init__(self, parent: tk.Misc, store, label_of: Callable[[str], str],
                  select_peer: str = ""):
@@ -67,7 +80,7 @@ class HistoryWindow:
             pass
 
     def refresh_users(self) -> None:
-        self._peers = self.store.list_peers()
+        self._peers = sort_history_peers(self.store.list_peers(), self.label_of)
         for w in self.users_box.winfo_children():
             try:
                 w.destroy()

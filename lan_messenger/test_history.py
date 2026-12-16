@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 
 from .store import Store
+from .history_view import sort_history_peers
 
 
 def main() -> None:
@@ -14,6 +15,14 @@ def main() -> None:
     s.add_message("2", "10.0.0.2", "out", "bom dia, Eder")
     s.add_message("3", "192.168.30.5", "in", "preciso do romaneio")
     assert s.list_peers() == ["10.0.0.2", "192.168.30.5"], s.list_peers()
+    labels = {
+        "10.0.0.2": "Julia Vitória",
+        "192.168.30.5": "Almoxarifado",
+    }
+    assert sort_history_peers(list(labels), labels.get) == [
+        "192.168.30.5", "10.0.0.2"
+    ]
+    print("OK usuários do histórico em ordem alfabética")
     w = s.messages_with("10.0.0.2")
     assert len(w) == 2 and w[0][1] == "bom dia", w
     r = s.search_messages("romaneio")

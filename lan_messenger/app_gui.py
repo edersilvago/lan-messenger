@@ -350,6 +350,7 @@ texto viram emoji após envio (sem alterar URLs).
 - v1.74: fechar conversa avisa sobre mensagens pendentes e arquivos em envio.
 - v1.75: balões não quebram palavras e usam 20% de margem em cada lado.
 - v1.76: balões ampliados para ocupar até 68% da largura da conversa.
+- v1.77: usuários do visualizador de histórico aparecem em ordem alfabética.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
