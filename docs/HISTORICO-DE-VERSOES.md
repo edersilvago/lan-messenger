@@ -1,6 +1,11 @@
 # Histórico de versões
 
-Versão atual: **v1.78**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.79**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.79 — envio direto de pastas
+- Arrastar uma pasta inicia transferência dos arquivos individuais.
+- Estrutura de subpastas é recriada no destino.
+- O envio não compacta a pasta em ZIP.
 
 ## v1.78 — envio de pastas
 - Botão `Pasta...` empacota pasta selecionada em ZIP.
