@@ -5,7 +5,6 @@ import hashlib
 import os
 import socket
 import threading
-import zipfile
 from typing import Callable  # typing p/ rodar no 3.8 (abc só vale em anotação)
 from pathlib import Path
 
@@ -31,28 +30,36 @@ def safe_sender_dir(name: str) -> str:
     return clean or "Desconhecido"
 
 
-def zip_folder(folder: str | Path, archive: str | Path) -> Path:
-    """Cria ZIP com a pasta raiz, subpastas e arquivos vazios preservados."""
+def safe_relative_path(value: str, fallback: str) -> str:
+    """Normaliza caminho relativo recebido sem permitir escapar da inbox."""
+    raw = str(value or "").replace("\\", "/")
+    parts = [part for part in raw.split("/") if part not in ("", ".")]
+    if not parts or any(part == ".." or ":" in part for part in parts):
+        return fallback
+    clean = []
+    for part in parts:
+        item = "".join(c for c in part if c not in '<>:"\\|?*')
+        item = item.strip().strip(".")
+        if item:
+            clean.append(item)
+    return "/".join(clean) or fallback
+
+
+def folder_files(folder: str | Path) -> list[tuple[Path, str]]:
+    """Lista arquivos de pasta com caminho relativo incluindo pasta raiz."""
     source = Path(folder)
     if not source.is_dir():
         raise NotADirectoryError(source)
-    target = Path(archive)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target_abs = os.path.abspath(target)
     root_name = source.name or source.resolve().name
-    with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr(f"{root_name}/", b"")
-        for current, dirs, names in os.walk(source):
-            current_path = Path(current)
-            relative = current_path.relative_to(source)
-            for dirname in dirs:
-                zf.writestr(f"{root_name}/{(relative / dirname).as_posix()}/", b"")
-            for name in names:
-                file_path = current_path / name
-                if os.path.abspath(file_path) == target_abs:
-                    continue
-                zf.write(file_path, f"{root_name}/{(relative / name).as_posix()}")
-    return target
+    result = []
+    for current, _dirs, names in os.walk(source):
+        current_path = Path(current)
+        relative = current_path.relative_to(source)
+        for name in names:
+            path = current_path / name
+            result.append((path, f"{root_name}/{(relative / name).as_posix()}"))
+    result.sort(key=lambda item: item[1].casefold())
+    return result
 
 
 class FileServer:
@@ -129,17 +136,19 @@ class FileServer:
             enc = want_enc and self.key is not None
             folder = self.inbox / safe_sender_dir(str(header.get("from_name", "")))
             folder.mkdir(parents=True, exist_ok=True)
-            dest = folder / filename
+            relative = safe_relative_path(str(header.get("relative_path", "")), filename)
+            dest = folder.joinpath(*relative.split("/"))
             # evita sobrescrever: arquivo (1).ext
             i = 1
             while dest.exists():
-                dest = folder / f"{dest.stem} ({i}){dest.suffix}"
+                dest = dest.with_name(f"{dest.stem} ({i}){dest.suffix}")
                 i += 1
             try:
                 conn.settimeout(30.0)
                 h = hashlib.sha256()
                 remaining = size
                 counter = 0
+                dest.parent.mkdir(parents=True, exist_ok=True)
                 with open(dest, "wb") as f:
                     while remaining > 0:
                         take = min(config.CHUNK_SIZE, remaining)
@@ -197,7 +206,8 @@ class FileServer:
 def send_file(ip: str, path: str | Path, from_name: str = "",
               tcp_port: int | None = None,
               on_progress: OnProgress | None = None,
-              timeout: float = 120.0, key: bytes | None = None) -> str:
+              timeout: float = 120.0, key: bytes | None = None,
+              relative_path: str = "") -> str:
     """Envia um arquivo. Retorna o id. Levanta exceção se falhar.
 
     timeout alto (120s): o destino no modo 'perguntar' segura o ACK até
@@ -211,6 +221,8 @@ def send_file(ip: str, path: str | Path, from_name: str = "",
     digest = sha256_of(p)
     header = protocol.make_file_header(from_name or config.my_hostname(),
                                        p.name, size, digest)
+    if relative_path:
+        header["relative_path"] = relative_path.replace("\\", "/")
     header["enc"] = key is not None
     with socket.create_connection((ip, port), timeout=config.ACK_TIMEOUT) as sock:
         protocol.send_frame(sock, header)

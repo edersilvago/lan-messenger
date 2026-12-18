@@ -66,6 +66,7 @@ def main() -> None:
     assert files.safe_sender_dir('..\\..\\x') == 'x'
     assert files.safe_sender_dir('a<b:c"D/e\\f|g?h*i') == 'abcDefghi'
     assert files.safe_sender_dir('') == 'Desconhecido'
+    assert files.safe_relative_path("../../escape.txt", "file.txt") == "file.txt"
     print("OK safe_sender_dir")
 
     folder = tmp / "Projeto"
@@ -86,22 +87,10 @@ def main() -> None:
     time.sleep(0.2)
     received_nested = inbox / "PC-A" / "Projeto" / "docs" / "manual.txt"
     assert received_nested.read_text(encoding="utf-8") == "manual"
+    assert [relative for _path, relative in files.folder_files(folder)] == [
+        "Projeto/docs/manual.txt", "Projeto/README.txt"
+    ]
     print("OK pasta recebida sem compactar, mantendo subpastas")
-
-    # 6. pasta vira ZIP preservando pasta raiz e subpastas (helper legado)
-    archive = tmp / "Projeto.zip"
-    files.zip_folder(folder, archive)
-    import zipfile
-    with zipfile.ZipFile(archive) as zf:
-        assert zf.read("Projeto/README.txt") == b"leia"
-        assert zf.read("Projeto/docs/manual.txt") == b"manual"
-        assert "Projeto/vazio/" in zf.namelist()
-    try:
-        files.zip_folder(tmp / "README.txt", tmp / "invalid.zip")
-        raise AssertionError("deveria rejeitar arquivo como pasta")
-    except NotADirectoryError:
-        pass
-    print("OK pasta empacotada em ZIP preservando estrutura")
 
     print("TESTE TRANSFER LOG: PASSOU")
 

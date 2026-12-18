@@ -10,8 +10,6 @@ import json
 import queue
 import os
 import re
-import shutil
-import tempfile
 import textwrap
 import threading
 import time
@@ -354,6 +352,7 @@ texto viram emoji após envio (sem alterar URLs).
 - v1.76: balões ampliados para ocupar até 68% da largura da conversa.
 - v1.77: usuários do visualizador de histórico aparecem em ordem alfabética.
 - v1.78: envio de pastas empacota estrutura completa em arquivo ZIP.
+- v1.79: envio de pastas transfere arquivos individualmente e mantém subpastas.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -2026,22 +2025,25 @@ class ChatWindow:
             self.send_folder_path(folder)
 
     def send_folder_path(self, folder: str) -> None:
-        """Empacota pasta em ZIP temporário e envia como arquivo."""
+        """Envia arquivos da pasta, preservando caminho relativo no destino."""
         if getattr(self, "_sending", False):
             messagebox.showinfo("Arquivos", "Já há um envio em andamento.", parent=self.win)
             return
-        temp_dir = Path(tempfile.mkdtemp(prefix="lan-messenger-folder-"))
-        archive = temp_dir / f"{Path(folder).name}.zip"
         try:
-            files.zip_folder(folder, archive)
+            items = files.folder_files(folder)
         except Exception as e:  # noqa: BLE001 - mostra erro na tela
-            shutil.rmtree(temp_dir, ignore_errors=True)
             messagebox.showerror("Pasta", str(e), parent=self.win)
             return
-        self.send_files([str(archive)], cleanup_paths=[str(temp_dir)])
+        if not items:
+            messagebox.showinfo("Pasta", "A pasta não contém arquivos para enviar.",
+                                parent=self.win)
+            return
+        paths = [str(path) for path, _relative in items]
+        relative_paths = {str(path): relative for path, relative in items}
+        self.send_files(paths, relative_paths=relative_paths)
 
     def send_files(self, fpaths: list[str],
-                   cleanup_paths: list[str] | None = None) -> None:
+                   relative_paths: dict[str, str] | None = None) -> None:
         """Envio em thread com barra de progresso + Cancelar (estilo clássico)."""
         if getattr(self, "_sending", False):
             messagebox.showinfo("Arquivos", "Já há um envio em andamento.", parent=self.win)
@@ -2070,7 +2072,8 @@ class ChatWindow:
                                       f"Enviando {i} arquivo(s); {total_all - i} restante(s)")
                     files.send_file(self.ip, fpath,
                                     from_name=self.app.profile.effective_display(),
-                                    key=self.app.key, on_progress=progress)
+                                    key=self.app.key, on_progress=progress,
+                                    relative_path=(relative_paths or {}).get(fpath, ""))
                     size_kb = p.stat().st_size / 1024
                     self.app._ui_call(self._xfer_done,
                                       f"{i} arquivo(s) ({size_kb:,.0f} KB) enviado(s)".replace(",", "."),
@@ -2087,8 +2090,6 @@ class ChatWindow:
                 self.app._ui_call(self._xfer_hide)
             finally:
                 self._sending = False
-                for cleanup in cleanup_paths or []:
-                    shutil.rmtree(cleanup, ignore_errors=True)
         threading.Thread(target=run, daemon=True).start()
 
     def send_one_file(self, fpath: str) -> None:
@@ -2194,11 +2195,19 @@ class ChatWindow:
 
     def _on_drop(self, event) -> None:
         try:
-            paths = [p for p in self.win.tk.splitlist(event.data)
-                     if Path(p).is_file()]
+            dropped = list(self.win.tk.splitlist(event.data))
         except tk.TclError:
             return
-        if paths:
+        folders = [p for p in dropped if Path(p).is_dir()]
+        paths = [p for p in dropped if Path(p).is_file()]
+        if folders and paths:
+            messagebox.showinfo("Arquivos", "Arraste somente arquivos ou uma pasta por vez.",
+                                parent=self.win)
+        elif len(folders) == 1:
+            self.send_folder_path(folders[0])
+        elif len(folders) > 1:
+            messagebox.showinfo("Pasta", "Arraste uma pasta por vez.", parent=self.win)
+        elif paths:
             self.send_files(paths)
 
 
