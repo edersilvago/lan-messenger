@@ -67,6 +67,22 @@ def main() -> None:
     assert files.safe_sender_dir('a<b:c"D/e\\f|g?h*i') == 'abcDefghi'
     assert files.safe_sender_dir('') == 'Desconhecido'
     print("OK safe_sender_dir")
+
+    # 5. pasta vira ZIP preservando pasta raiz e subpastas
+    folder = tmp / "Projeto"
+    (folder / "docs").mkdir(parents=True)
+    (folder / "vazio").mkdir()
+    (folder / "README.txt").write_text("leia", encoding="utf-8")
+    (folder / "docs" / "manual.txt").write_text("manual", encoding="utf-8")
+    archive = tmp / "Projeto.zip"
+    files.zip_folder(folder, archive)
+    import zipfile
+    with zipfile.ZipFile(archive) as zf:
+        assert zf.read("Projeto/README.txt") == b"leia"
+        assert zf.read("Projeto/docs/manual.txt") == b"manual"
+        assert "Projeto/vazio/" in zf.namelist()
+    print("OK pasta empacotada em ZIP preservando estrutura")
+
     print("TESTE TRANSFER LOG: PASSOU")
 
 
