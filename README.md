@@ -72,6 +72,7 @@ Compatível com Windows 7 SP1 / 8 / 8.1 / 10 / 11 (64 bits), com instaladores de
 - **Balões responsivos**: quebra entre palavras e largura adaptada com 20% de margem por lado (v1.75).
 - **Balões ampliados**: largura máxima aumentada para 68% da conversa (v1.76).
 - **Histórico organizado**: usuários aparecem em ordem alfabética pelo nome (v1.77).
+- **Envio de pastas**: botão `Pasta...` compacta a pasta em ZIP e envia sua estrutura (v1.78).
 - **Mensagem para contato offline**: a mensagem fica na fila local e sai sozinha quando o colega aparece online (marca `(pendente)` vira tique) - o remetente precisa estar com o app aberto (v1.29).
 - **Log de erros**: falhas internas vão para `%APPDATA%\LANMessenger\logs\crash.log` com data, hora e traceback; aviso no rodapé e botão para abrir a pasta (v1.28).
 - **Instaladores versionados**: Inno Setup gera `Setup_LANMessenger_win10_11_vX.Y.exe` e `Setup_LANMessenger_win7_81_vX.Y.exe` com firewall e desinstalação completos.

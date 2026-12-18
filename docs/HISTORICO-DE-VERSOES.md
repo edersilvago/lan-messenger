@@ -1,6 +1,11 @@
 # Histórico de versões
 
-Versão atual: **v1.77**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.78**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.78 — envio de pastas
+- Botão `Pasta...` empacota pasta selecionada em ZIP.
+- Estrutura, subpastas e pastas vazias são preservadas.
+- ZIP temporário é removido após conclusão ou falha do envio.
 
 ## v1.77 — histórico em ordem alfabética
 - Lista de usuários ordenada pelo nome exibido.

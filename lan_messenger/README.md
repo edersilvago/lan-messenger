@@ -443,6 +443,7 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
 - v1.75: balões não quebram palavras e usam 20% de margem em cada lado.
 - v1.76: balões ampliados para ocupar até 68% da largura da conversa.
 - v1.77: usuários do visualizador de histórico aparecem em ordem alfabética.
+- v1.78: envio de pastas empacota estrutura completa em arquivo ZIP.
 
 ## Limites do P2P puro (por arquitetura, não por falta)
 
