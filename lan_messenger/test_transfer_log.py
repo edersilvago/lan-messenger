@@ -68,12 +68,27 @@ def main() -> None:
     assert files.safe_sender_dir('') == 'Desconhecido'
     print("OK safe_sender_dir")
 
-    # 5. pasta vira ZIP preservando pasta raiz e subpastas
     folder = tmp / "Projeto"
     (folder / "docs").mkdir(parents=True)
     (folder / "vazio").mkdir()
     (folder / "README.txt").write_text("leia", encoding="utf-8")
     (folder / "docs" / "manual.txt").write_text("manual", encoding="utf-8")
+
+    # 5. arquivo recebido preserva caminho relativo da pasta enviada
+    srv3 = files.FileServer(inbox=inbox, on_request=lambda h: True,
+                            tcp_port=50303).start()
+    nested = folder / "docs" / "manual.txt"
+    try:
+        files.send_file("127.0.0.1", nested, from_name="PC-A",
+                        tcp_port=50303, relative_path="Projeto/docs/manual.txt")
+    finally:
+        srv3.stop()
+    time.sleep(0.2)
+    received_nested = inbox / "PC-A" / "Projeto" / "docs" / "manual.txt"
+    assert received_nested.read_text(encoding="utf-8") == "manual"
+    print("OK pasta recebida sem compactar, mantendo subpastas")
+
+    # 6. pasta vira ZIP preservando pasta raiz e subpastas (helper legado)
     archive = tmp / "Projeto.zip"
     files.zip_folder(folder, archive)
     import zipfile
