@@ -81,6 +81,11 @@ def main() -> None:
         assert zf.read("Projeto/README.txt") == b"leia"
         assert zf.read("Projeto/docs/manual.txt") == b"manual"
         assert "Projeto/vazio/" in zf.namelist()
+    try:
+        files.zip_folder(tmp / "README.txt", tmp / "invalid.zip")
+        raise AssertionError("deveria rejeitar arquivo como pasta")
+    except NotADirectoryError:
+        pass
     print("OK pasta empacotada em ZIP preservando estrutura")
 
     print("TESTE TRANSFER LOG: PASSOU")

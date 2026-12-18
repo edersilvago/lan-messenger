@@ -5,6 +5,7 @@ import hashlib
 import os
 import socket
 import threading
+import zipfile
 from typing import Callable  # typing p/ rodar no 3.8 (abc só vale em anotação)
 from pathlib import Path
 
@@ -28,6 +29,30 @@ def safe_sender_dir(name: str) -> str:
     clean = "".join(c for c in (name or "").strip() if c not in '<>:"/\\|?*')
     clean = " ".join(clean.split()).strip().strip(".")[:60]
     return clean or "Desconhecido"
+
+
+def zip_folder(folder: str | Path, archive: str | Path) -> Path:
+    """Cria ZIP com a pasta raiz, subpastas e arquivos vazios preservados."""
+    source = Path(folder)
+    if not source.is_dir():
+        raise NotADirectoryError(source)
+    target = Path(archive)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target_abs = os.path.abspath(target)
+    root_name = source.name or source.resolve().name
+    with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr(f"{root_name}/", b"")
+        for current, dirs, names in os.walk(source):
+            current_path = Path(current)
+            relative = current_path.relative_to(source)
+            for dirname in dirs:
+                zf.writestr(f"{root_name}/{(relative / dirname).as_posix()}/", b"")
+            for name in names:
+                file_path = current_path / name
+                if os.path.abspath(file_path) == target_abs:
+                    continue
+                zf.write(file_path, f"{root_name}/{(relative / name).as_posix()}")
+    return target
 
 
 class FileServer:

@@ -10,6 +10,8 @@ import json
 import queue
 import os
 import re
+import shutil
+import tempfile
 import textwrap
 import threading
 import time
@@ -1411,6 +1413,8 @@ class ChatWindow:
                       command=self.invite_dialog).pack(side="right", padx=2)
         ctk.CTkButton(top, text="Arquivo(s)", width=80,
                       command=self.send_file).pack(side="right", padx=2)
+        ctk.CTkButton(top, text="Pasta...", width=70,
+                      command=self.send_folder).pack(side="right", padx=2)
         # mensagem de status em linha própria (não espreme os botões)
         self.status_msg_label = ctk.CTkLabel(
             self.win, text="", anchor="w", justify="left",
@@ -2015,7 +2019,28 @@ class ChatWindow:
             return
         self.send_files(list(fpaths))
 
-    def send_files(self, fpaths: list[str]) -> None:
+    def send_folder(self) -> None:
+        folder = filedialog.askdirectory(parent=self.win)
+        if folder:
+            self.send_folder_path(folder)
+
+    def send_folder_path(self, folder: str) -> None:
+        """Empacota pasta em ZIP temporário e envia como arquivo."""
+        if getattr(self, "_sending", False):
+            messagebox.showinfo("Arquivos", "Já há um envio em andamento.", parent=self.win)
+            return
+        temp_dir = Path(tempfile.mkdtemp(prefix="lan-messenger-folder-"))
+        archive = temp_dir / f"{Path(folder).name}.zip"
+        try:
+            files.zip_folder(folder, archive)
+        except Exception as e:  # noqa: BLE001 - mostra erro na tela
+            shutil.rmtree(temp_dir, ignore_errors=True)
+            messagebox.showerror("Pasta", str(e), parent=self.win)
+            return
+        self.send_files([str(archive)], cleanup_paths=[str(temp_dir)])
+
+    def send_files(self, fpaths: list[str],
+                   cleanup_paths: list[str] | None = None) -> None:
         """Envio em thread com barra de progresso + Cancelar (estilo clássico)."""
         if getattr(self, "_sending", False):
             messagebox.showinfo("Arquivos", "Já há um envio em andamento.", parent=self.win)
@@ -2061,6 +2086,8 @@ class ChatWindow:
                 self.app._ui_call(self._xfer_hide)
             finally:
                 self._sending = False
+                for cleanup in cleanup_paths or []:
+                    shutil.rmtree(cleanup, ignore_errors=True)
         threading.Thread(target=run, daemon=True).start()
 
     def send_one_file(self, fpath: str) -> None:
