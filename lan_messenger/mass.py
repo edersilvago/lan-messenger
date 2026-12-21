@@ -11,7 +11,7 @@ from collections.abc import Callable
 
 import customtkinter as ctk
 
-from . import config, roster
+from . import config, i18n, roster
 
 
 def _icon(name: str, size: int = 16):
@@ -146,3 +146,4 @@ def open_mass_dialog(parent: tk.Misc, groups: dict[str, list[tuple[str, dict]]],
                   command=win.destroy).grid(row=0, column=1, padx=(0, 6))
     ctk.CTkButton(bot, text="Enviar", width=100,
                   command=on_send).grid(row=0, column=2)
+    i18n.localize_widget(win)

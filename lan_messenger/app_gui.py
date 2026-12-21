@@ -24,7 +24,7 @@ import customtkinter as ctk
 
 from . import (autostart, chat, config, crypto, discovery, files,
                 history_view, logger, mass, networks, profile, remote, roster,
-                sfx, single_instance, sysinfo, toaster, updates)
+                sfx, single_instance, sysinfo, toaster, updates, i18n)
 from . import chatview
 from .store import Store
 
@@ -681,7 +681,7 @@ def ctk_dialog(parent: tk.Misc, title: str, geom: str,
                resizable: tuple[bool, bool] = (False, False)):
     """CTkToplevel centralizada + ESC + ícone."""
     win = ctk.CTkToplevel(parent)
-    win.title(title)
+    win.title(i18n.tr(title))
     center_fixed(win, geom)
     try:
         win.resizable(*resizable)
@@ -696,6 +696,10 @@ def ctk_dialog(parent: tk.Misc, title: str, geom: str,
             pass
     try:
         win.grab_set()
+    except tk.TclError:
+        pass
+    try:
+        win.after_idle(lambda: i18n.localize_widget(win))
     except tk.TclError:
         pass
     return win
@@ -1491,6 +1495,7 @@ class ChatWindow:
             self._finish_history()
         self.apply_font()
         self._enable_drop()
+        i18n.localize_widget(self.win, self.app.settings.language)
         self.win.protocol("WM_DELETE_WINDOW", self._on_close)
         esc_closes(self.win, self._on_close)
         if not start_minimized:
@@ -2247,6 +2252,7 @@ class GroupChatWindow:
         self.apply_font()
         center_soon(self.win)
         scroll_end(self.scroll)
+        i18n.localize_widget(self.win, self.app.settings.language)
 
     def _on_close(self) -> None:
         self.app.group_windows.pop(self.dept, None)
@@ -2349,6 +2355,7 @@ class App:
                 "Procure o ícone verde na bandeja do sistema.")
             raise SystemExit(0)
         self.profile, self.settings = profile.load()
+        i18n.set_language(self.settings.language)
         try:
             if autostart.reconcile(self.settings):
                 profile.save(self.profile, self.settings)
@@ -2624,6 +2631,7 @@ class App:
         self.statusbar.pack(fill="x")
         self._item_ip = {}
         self._item_group = {}
+        i18n.localize_widget(self.root, self.settings.language)
 
     def _apply_key(self) -> None:
         """Recarrega a PSK e propaga aos servidores (sem reiniciar)."""
@@ -2649,6 +2657,7 @@ class App:
                 pass
 
     def _tip(self, emoji: str, tip: str, cmd, bar, icon: str | None = None) -> None:
+        tip = i18n.tr(tip, self.settings.language)
         img = self._load_icon(icon, 22) if icon else None
         if img is not None:
             b = ctk.CTkButton(bar, image=img, text="", width=32, height=32,
@@ -3071,6 +3080,7 @@ class App:
                      + (f" ({stale_n} sinal fraco)" if stale_n else "")
                      + (" 🔒" if self.key else " (sem cripto)"))
             self._update_status_buttons()
+            i18n.localize_widget(self.root, self.settings.language)
             return
         self._roster_sig = sig
         self._reconcile_roster(groups, labels, peers)
@@ -3080,6 +3090,7 @@ class App:
                  + (f" ({stale_n} sinal fraco)" if stale_n else "")
                  + (" 🔒" if self.key else " (sem cripto)"))
         self._update_status_buttons()
+        i18n.localize_widget(self.root, self.settings.language)
 
     def _reconcile_roster(self, groups: dict, labels: list[str],
                           peers: dict[str, dict]) -> None:
@@ -4083,6 +4094,15 @@ class App:
     def general_dialog(self) -> None:
         self.settings_dialog()
 
+    def _apply_language(self, language: str) -> None:
+        self.settings.language = i18n.set_language(language)
+        i18n.localize_widget(self.root, self.settings.language)
+        for window in list(self.chat_windows.values()) + list(self.group_windows.values()):
+            try:
+                i18n.localize_widget(window.win, self.settings.language)
+            except (tk.TclError, AttributeError):
+                pass
+
     def settings_dialog(self) -> None:
         """Configurações (Geral + Transferência de Arquivo + Log), estilo clássico."""
         win = ctk_dialog(self.root, "Configurações", "520x560",
@@ -4126,7 +4146,22 @@ class App:
                           width=130).pack(side="left", padx=8)
         ctk.CTkButton(g, text="Configurações dos Grupos...", width=220,
                       command=lambda: self.groups_dialog(win)).pack(
-                          anchor="w", padx=8, pady=4)
+                           anchor="w", padx=8, pady=4)
+        language_frame = ctk.CTkFrame(g, fg_color="transparent")
+        language_frame.pack(fill="x", padx=8, pady=(8, 0))
+        ctk.CTkLabel(language_frame, text="Idioma:").pack(side="left")
+        language_names = [
+            i18n.LANGUAGE_LABELS["PortugueseBrazilian"],
+            i18n.LANGUAGE_LABELS["EnglishUS"],
+            i18n.LANGUAGE_LABELS["Spanish"],
+        ]
+        language_by_name = {
+            i18n.LANGUAGE_LABELS[code]: code for code in i18n.LANGUAGES
+        }
+        v_language = tk.StringVar(
+            value=i18n.LANGUAGE_LABELS.get(s.language, i18n.LANGUAGE_LABELS["PortugueseBrazilian"]))
+        ctk.CTkOptionMenu(language_frame, variable=v_language,
+                          values=language_names, width=150).pack(side="left", padx=8)
 
         # -- aba Mensagens (Janela de Mensagem + Fonte) --
         nb.add("Mensagens")
@@ -4325,6 +4360,8 @@ class App:
             s.autostart = auto.get()
             s.autostart_setup = True
             s.theme = v_theme.get() if v_theme.get() in ("Light", "Dark", "System") else "Light"
+            s.language = language_by_name.get(
+                v_language.get(), "PortugueseBrazilian")
             try:
                 if s.autostart:
                     autostart.enable()
@@ -4333,6 +4370,7 @@ class App:
             except OSError as e:
                 messagebox.showwarning("Autostart", str(e), parent=win)
             profile.save(self.profile, s)
+            self._apply_language(s.language)
             self.file_server.set_inbox(s.inbox_dir)
             self._apply_bring_hotkey()
             for w in list(self.chat_windows.values()):
@@ -4347,7 +4385,8 @@ class App:
         bot.pack(fill="x", padx=8, pady=6)
         ctk.CTkButton(bot, text="OK", width=100, command=ok).pack(side="right", padx=8)
         ctk.CTkButton(bot, text="Cancelar", width=100,
-                      command=win.destroy).pack(side="right")
+                       command=win.destroy).pack(side="right")
+        i18n.localize_widget(win, s.language)
 
     def export_groups(self, parent=None) -> None:
         """Exporta organização de grupos e contatos para JSON (v1.41)."""

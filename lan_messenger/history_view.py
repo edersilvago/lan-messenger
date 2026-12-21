@@ -11,6 +11,8 @@ from collections.abc import Callable
 
 import customtkinter as ctk
 
+from . import i18n
+
 
 def sort_history_peers(peers: list[str],
                        label_of: Callable[[str], str]) -> list[str]:
@@ -31,7 +33,7 @@ class HistoryWindow:
         self.store = store
         self.label_of = label_of
         self.win = ctk.CTkToplevel(parent)
-        self.win.title("Visualizador do Histórico")
+        self.win.title(i18n.tr("Visualizador do Histórico"))
         self.win.geometry("900x550")
         self._center(parent)
         self.win.bind("<Escape>", lambda _e: self.win.destroy(), add="+")
@@ -68,6 +70,7 @@ class HistoryWindow:
         self.refresh_users()
         if select_peer:
             self.select_peer(select_peer)
+        i18n.localize_widget(self.win)
 
     def _center(self, parent: tk.Misc) -> None:
         """Centraliza pela geometria conhecida (900x550)."""

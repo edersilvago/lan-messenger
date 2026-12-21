@@ -5,7 +5,7 @@ import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from . import chatview, config
+from . import chatview, config, i18n
 
 
 @dataclass
@@ -75,6 +75,7 @@ class Settings:
                      "quando eu retornar.")
 
     def __post_init__(self) -> None:
+        self.language = i18n.normalize_language(self.language)
         if self.away_after_min < 1:
             self.away_after_min = 1
         if self.send_key not in ("enter", "ctrl_enter"):
@@ -137,6 +138,7 @@ def load(base: str | Path | None = None) -> tuple[Profile, Settings]:
                 settings.file_accept = "auto" if d["auto_download_files"] else "ask"
     except (ValueError, UnicodeDecodeError, OSError):
         pass
+    settings.language = i18n.normalize_language(settings.language)
     settings.font_size = chatview.font_px(settings.font_size)
     return profile, settings
 
