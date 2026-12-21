@@ -445,6 +445,7 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
 - v1.77: usuários do visualizador de histórico aparecem em ordem alfabética.
 - v1.78: envio de pastas empacota estrutura completa em arquivo ZIP.
 - v1.79: envio de pastas transfere arquivos individualmente e mantém subpastas.
+- v1.80: interface disponível em Português (Brasil), English (US) e Español.
 
 ## Limites do P2P puro (por arquitetura, não por falta)
 

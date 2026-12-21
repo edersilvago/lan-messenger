@@ -1,6 +1,11 @@
 # Histórico de versões
 
-Versão atual: **v1.79**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.80**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.80 — idiomas da interface
+- Interface disponível em Português (Brasil), English (US) e Español.
+- Idioma pode ser alterado em Configurações > Geral > Idioma.
+- Preferência é persistida e aplicada imediatamente.
 
 ## v1.79 — envio direto de pastas
 - Arrastar uma pasta inicia transferência dos arquivos individuais.
