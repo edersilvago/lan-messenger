@@ -5,7 +5,7 @@ import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from . import chatview, config, i18n
+from . import chatview, colors, config, i18n
 
 
 @dataclass
@@ -69,6 +69,7 @@ class Settings:
     main_geometry: str = ""           # posição/tamanho da principal (WxH+X+Y)
     chat_geometry: str = "650x620"    # padrão das conversas
     theme: str = "Light"              # "Light" | "Dark" | "System" (Aparência)
+    color_theme: str = "CorporateBlue"
     busy_msg: str = "Eu estou ocupado agora. Favor não me perturbar."
     away_msg: str = ("Eu estou ausente do meu computador. Favor deixar sua "
                      "mensagem e eu irei respondê-lo o mais breve possível "
@@ -91,6 +92,7 @@ class Settings:
             self.file_accept = "auto"
         if self.theme not in ("Light", "Dark", "System"):
             self.theme = "Light"
+        self.color_theme = colors.normalize_color_theme(self.color_theme)
         if self.log_mode not in ("single", "per_user"):
             self.log_mode = "single"
 
@@ -129,7 +131,7 @@ def load(base: str | Path | None = None) -> tuple[Profile, Settings]:
                       "group_aliases", "hidden_groups",
                       "custom_groups", "peer_groups", "group_order",
                       "contacts",
-                      "main_geometry", "chat_geometry",
+                       "main_geometry", "chat_geometry", "color_theme",
                       "busy_msg", "away_msg", "theme"):
                 if k in d:
                     setattr(settings, k, d[k])

@@ -446,6 +446,7 @@ túnel / firewall com perfil Público / faixas digitadas erradas (`/ranges` most
 - v1.78: envio de pastas empacota estrutura completa em arquivo ZIP.
 - v1.79: envio de pastas transfere arquivos individualmente e mantém subpastas.
 - v1.80: interface disponível em Português (Brasil), English (US) e Español.
+- v1.81: seis paletas de cores configuráveis para a interface.
 
 ## Limites do P2P puro (por arquitetura, não por falta)
 

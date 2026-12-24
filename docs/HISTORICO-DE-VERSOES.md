@@ -1,6 +1,11 @@
 # Histórico de versões
 
-Versão atual: **v1.80**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+Versão atual: **v1.81**. Cada versão traz mudanças visíveis ao usuário; o backend só foi reconstruído visualmente em v1.17 (CustomTkinter), sem alterar protocolo nem regras.
+
+## v1.81 — paletas de cores
+- Seis paletas configuráveis em Configurações > Geral.
+- Paletas aplicadas a balões, status, links e citações.
+- Preferência persistida em `settings.json`.
 
 ## v1.80 — idiomas da interface
 - Interface disponível em Português (Brasil), English (US) e Español.

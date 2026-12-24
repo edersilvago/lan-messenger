@@ -23,7 +23,7 @@ from pathlib import Path
 import customtkinter as ctk
 
 from . import (autostart, chat, config, crypto, discovery, files,
-                history_view, logger, mass, networks, profile, remote, roster,
+                colors, history_view, logger, mass, networks, profile, remote, roster,
                 sfx, single_instance, sysinfo, toaster, updates, i18n)
 from . import chatview
 from .store import Store
@@ -354,6 +354,7 @@ texto viram emoji após envio (sem alterar URLs).
 - v1.78: envio de pastas empacota estrutura completa em arquivo ZIP.
 - v1.79: envio de pastas transfere arquivos individualmente e mantém subpastas.
 - v1.80: interface disponível em Português (Brasil), English (US) e Español.
+- v1.81: seis paletas de cores configuráveis para a interface.
 
 9. PROJETO
 - Código-fonte, documentação e releases no GitHub:
@@ -658,13 +659,20 @@ def esc_closes(win: tk.Misc, action) -> None:
 def make_root():
     """Raiz CustomTkinter + arrastar-soltar quando disponível."""
     try:
-        _theme = profile.load()[1].theme
+        settings = profile.load()[1]
+        _theme = settings.theme
+        set_color_theme(settings.color_theme)
     except Exception:
+        settings = profile.Settings()
         _theme = "Light"
     if _theme not in ("Light", "Dark", "System"):
         _theme = "Light"
     ctk.set_appearance_mode(_theme)
-    ctk.set_default_color_theme("blue")
+    ctk.set_default_color_theme({
+        "CorporateBlue": "blue",
+        "WhatsAppGreen": "green",
+        "ProfessionalGraphite": "dark-blue",
+    }.get(colors.normalize_color_theme(settings.color_theme), "blue"))
     try:
         from tkinterdnd2 import TkinterDnD
 
@@ -787,6 +795,40 @@ REPLY_QUOTE_BG_OUT = ("#C8EFC2", "#01483C")  # dentro do balão enviado
 REPLY_QUOTE_BAR = ("#00A884", "#00A884")
 REPLY_QUOTE_NAME = ("#008069", "#00A884")
 REPLY_QUOTE_FG = ("#667085", "#AEBAC1")
+
+
+def set_color_theme(name: str) -> str:
+    """Aplica paleta global usada por janelas novas e pela lista principal."""
+    name = colors.normalize_color_theme(name)
+    palette = colors.get_palette(name)
+    global ROSTER_STATUS_COLORS, STATUS_COLORS
+    global BUBBLE_IN_BG, BUBBLE_OUT_BG, BUBBLE_FG, BUBBLE_TS_FG
+    global BUBBLE_NAME_FG, BUBBLE_LOG_BG, BUBBLE_SEP_BG, BUBBLE_SEP_FG
+    global LINK_BLUE, BUBBLE_LINK_FG
+    global REPLY_QUOTE_BG, REPLY_QUOTE_BG_OUT, REPLY_QUOTE_BAR
+    global REPLY_QUOTE_NAME, REPLY_QUOTE_FG
+    ROSTER_STATUS_COLORS = palette["roster_status"]
+    STATUS_COLORS = palette["status"]
+    BUBBLE_IN_BG = palette["bubble_in"]
+    BUBBLE_OUT_BG = palette["bubble_out"]
+    BUBBLE_FG = palette["bubble_fg"]
+    BUBBLE_TS_FG = palette["bubble_ts_fg"]
+    BUBBLE_NAME_FG = palette["bubble_name_fg"]
+    BUBBLE_LOG_BG = palette["bubble_log_bg"]
+    BUBBLE_SEP_BG = palette["bubble_sep_bg"]
+    BUBBLE_SEP_FG = palette["bubble_sep_fg"]
+    LINK_BLUE = palette["link"]
+    BUBBLE_LINK_FG = palette["bubble_link"]
+    REPLY_QUOTE_BG = palette["reply_quote_bg"]
+    REPLY_QUOTE_BG_OUT = palette["reply_quote_bg_out"]
+    REPLY_QUOTE_BAR = palette["reply_quote_bar"]
+    REPLY_QUOTE_NAME = palette["reply_quote_name"]
+    REPLY_QUOTE_FG = palette["reply_quote_fg"]
+    return name
+
+
+set_color_theme("CorporateBlue")
+
 
 URL_RE = re.compile(r"(https?://[^\s]+|www\.[^\s]+)", re.IGNORECASE)
 
@@ -2357,6 +2399,7 @@ class App:
             raise SystemExit(0)
         self.profile, self.settings = profile.load()
         i18n.set_language(self.settings.language)
+        set_color_theme(self.settings.color_theme)
         try:
             if autostart.reconcile(self.settings):
                 profile.save(self.profile, self.settings)
@@ -4104,6 +4147,15 @@ class App:
             except (tk.TclError, AttributeError):
                 pass
 
+    def _apply_color_theme(self, color_theme: str) -> None:
+        self.settings.color_theme = set_color_theme(color_theme)
+        for status, button in self._status_buttons.items():
+            try:
+                button.configure(fg_color=STATUS_COLORS[status])
+            except tk.TclError:
+                pass
+        self._update_roster_rows(self.disc.get_roster())
+
     def settings_dialog(self) -> None:
         """Configurações (Geral + Transferência de Arquivo + Log), estilo clássico."""
         win = ctk_dialog(self.root, "Configurações", "520x560",
@@ -4145,6 +4197,24 @@ class App:
                           values=["Light", "Dark", "System"],
                           command=_apply_theme_live,
                           width=130).pack(side="left", padx=8)
+        cf = ctk.CTkFrame(g, fg_color="transparent")
+        cf.pack(fill="x", padx=8, pady=(8, 0))
+        ctk.CTkLabel(cf, text="Paleta de cores:").pack(side="left")
+        color_by_label = {
+            colors.COLOR_THEME_LABELS[code]: code for code in colors.COLOR_THEMES
+        }
+        v_color_theme = tk.StringVar(
+            value=colors.COLOR_THEME_LABELS.get(
+                s.color_theme, colors.COLOR_THEME_LABELS["CorporateBlue"]))
+
+        def _apply_color_live(choice: str) -> None:
+            selected = color_by_label.get(choice, "CorporateBlue")
+            self._apply_color_theme(selected)
+
+        ctk.CTkOptionMenu(
+            cf, variable=v_color_theme,
+            values=[colors.COLOR_THEME_LABELS[code] for code in colors.COLOR_THEMES],
+            command=_apply_color_live, width=190).pack(side="left", padx=8)
         ctk.CTkButton(g, text="Configurações dos Grupos...", width=220,
                       command=lambda: self.groups_dialog(win)).pack(
                            anchor="w", padx=8, pady=4)
@@ -4363,6 +4433,8 @@ class App:
             s.theme = v_theme.get() if v_theme.get() in ("Light", "Dark", "System") else "Light"
             s.language = language_by_name.get(
                 v_language.get(), "PortugueseBrazilian")
+            s.color_theme = color_by_label.get(
+                v_color_theme.get(), "CorporateBlue")
             try:
                 if s.autostart:
                     autostart.enable()
@@ -4371,6 +4443,7 @@ class App:
             except OSError as e:
                 messagebox.showwarning("Autostart", str(e), parent=win)
             profile.save(self.profile, s)
+            self._apply_color_theme(s.color_theme)
             self._apply_language(s.language)
             self.file_server.set_inbox(s.inbox_dir)
             self._apply_bring_hotkey()

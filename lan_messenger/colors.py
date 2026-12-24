@@ -1,0 +1,201 @@
+"""Paletas visuais do LAN Messenger."""
+from __future__ import annotations
+
+
+COLOR_THEMES = (
+    "CorporateBlue",
+    "WhatsAppGreen",
+    "ModernPurple",
+    "ProfessionalGraphite",
+    "HighContrast",
+    "DarkNeon",
+)
+
+COLOR_THEME_LABELS = {
+    "CorporateBlue": "Azul corporativo",
+    "WhatsAppGreen": "Verde WhatsApp",
+    "ModernPurple": "Roxo moderno",
+    "ProfessionalGraphite": "Grafite profissional",
+    "HighContrast": "Alto contraste",
+    "DarkNeon": "Neon escuro",
+}
+
+
+PALETTES: dict[str, dict[str, object]] = {
+    "CorporateBlue": {
+        "roster_status": {
+            "online": ("#087A22", "#66BB6A"),
+            "busy": ("#B00020", "#EF5350"),
+            "away": ("#B26A00", "#FFCA28"),
+            "offline": ("#777777", "#9E9E9E"),
+        },
+        "status": {
+            "online": ("#E8F5E9", "#1B5E20"),
+            "busy": ("#FFEBEE", "#7F0000"),
+            "away": ("#FFF8E1", "#5D4037"),
+        },
+        "bubble_in": ("#FFFFFF", "#1F2C34"),
+        "bubble_out": ("#DBEAFE", "#1E3A8A"),
+        "bubble_fg": ("#202124", "#E9EDEF"),
+        "bubble_ts_fg": ("#667085", "#8696A0"),
+        "bubble_name_fg": ("#555555", "#AEBAC1"),
+        "bubble_log_bg": ("#F8FAFC", "#0F172A"),
+        "bubble_sep_bg": ("#DDE4EA", "#1F2C34"),
+        "bubble_sep_fg": ("#54656F", "#AEBAC1"),
+        "link": ("#1D4ED8", "#93C5FD"),
+        "bubble_link": ("#1A5FB4", "#8AB4F8"),
+        "reply_quote_bg": ("#EDEFF2", "#2A343A"),
+        "reply_quote_bg_out": ("#BFDBFE", "#1E40AF"),
+        "reply_quote_bar": ("#2563EB", "#60A5FA"),
+        "reply_quote_name": ("#1D4ED8", "#93C5FD"),
+        "reply_quote_fg": ("#667085", "#AEBAC1"),
+    },
+    "WhatsAppGreen": {
+        "roster_status": {
+            "online": ("#087A22", "#66BB6A"),
+            "busy": ("#B00020", "#EF5350"),
+            "away": ("#B26A00", "#FFCA28"),
+            "offline": ("#777777", "#9E9E9E"),
+        },
+        "status": {
+            "online": ("#DCFCE7", "#166534"),
+            "busy": ("#FEE2E2", "#991B1B"),
+            "away": ("#FEF3C7", "#92400E"),
+        },
+        "bubble_in": ("#FFFFFF", "#1F2C34"),
+        "bubble_out": ("#D9FDD3", "#005C4B"),
+        "bubble_fg": ("#202124", "#E9EDEF"),
+        "bubble_ts_fg": ("#667085", "#8696A0"),
+        "bubble_name_fg": ("#555555", "#AEBAC1"),
+        "bubble_log_bg": ("#ECE5DD", "#0B141A"),
+        "bubble_sep_bg": ("#DDE4EA", "#1F2C34"),
+        "bubble_sep_fg": ("#54656F", "#AEBAC1"),
+        "link": ("#008069", "#53BDEB"),
+        "bubble_link": ("#1A5FB4", "#8AB4F8"),
+        "reply_quote_bg": ("#EDEFF2", "#2A343A"),
+        "reply_quote_bg_out": ("#C8EFC2", "#01483C"),
+        "reply_quote_bar": ("#00A884", "#00A884"),
+        "reply_quote_name": ("#008069", "#00A884"),
+        "reply_quote_fg": ("#667085", "#AEBAC1"),
+    },
+    "ModernPurple": {
+        "roster_status": {
+            "online": ("#15803D", "#86EFAC"),
+            "busy": ("#B91C1C", "#FCA5A5"),
+            "away": ("#A16207", "#FDE68A"),
+            "offline": ("#6B7280", "#D1D5DB"),
+        },
+        "status": {
+            "online": ("#DCFCE7", "#14532D"),
+            "busy": ("#FEE2E2", "#7F1D1D"),
+            "away": ("#FEF3C7", "#78350F"),
+        },
+        "bubble_in": ("#FFFFFF", "#27203A"),
+        "bubble_out": ("#EDE9FE", "#4C1D95"),
+        "bubble_fg": ("#1F2937", "#F5F3FF"),
+        "bubble_ts_fg": ("#6B7280", "#C4B5FD"),
+        "bubble_name_fg": ("#5B21B6", "#DDD6FE"),
+        "bubble_log_bg": ("#FAF5FF", "#1E1630"),
+        "bubble_sep_bg": ("#E9D5FF", "#3B2566"),
+        "bubble_sep_fg": ("#6B21A8", "#D8B4FE"),
+        "link": ("#7C3AED", "#C4B5FD"),
+        "bubble_link": ("#6D28D9", "#C4B5FD"),
+        "reply_quote_bg": ("#F3E8FF", "#35204F"),
+        "reply_quote_bg_out": ("#DDD6FE", "#5B21B6"),
+        "reply_quote_bar": ("#7C3AED", "#A78BFA"),
+        "reply_quote_name": ("#6D28D9", "#C4B5FD"),
+        "reply_quote_fg": ("#6B7280", "#D8B4FE"),
+    },
+    "ProfessionalGraphite": {
+        "roster_status": {
+            "online": ("#166534", "#86EFAC"),
+            "busy": ("#991B1B", "#FCA5A5"),
+            "away": ("#854D0E", "#FDE68A"),
+            "offline": ("#475569", "#CBD5E1"),
+        },
+        "status": {
+            "online": ("#DCFCE7", "#14532D"),
+            "busy": ("#FEE2E2", "#7F1D1D"),
+            "away": ("#FEF3C7", "#78350F"),
+        },
+        "bubble_in": ("#FFFFFF", "#27303B"),
+        "bubble_out": ("#CBD5E1", "#334155"),
+        "bubble_fg": ("#111827", "#F8FAFC"),
+        "bubble_ts_fg": ("#64748B", "#CBD5E1"),
+        "bubble_name_fg": ("#475569", "#E2E8F0"),
+        "bubble_log_bg": ("#F1F5F9", "#1E293B"),
+        "bubble_sep_bg": ("#E2E8F0", "#334155"),
+        "bubble_sep_fg": ("#475569", "#CBD5E1"),
+        "link": ("#2563EB", "#93C5FD"),
+        "bubble_link": ("#1D4ED8", "#93C5FD"),
+        "reply_quote_bg": ("#E2E8F0", "#334155"),
+        "reply_quote_bg_out": ("#CBD5E1", "#475569"),
+        "reply_quote_bar": ("#475569", "#94A3B8"),
+        "reply_quote_name": ("#334155", "#CBD5E1"),
+        "reply_quote_fg": ("#64748B", "#CBD5E1"),
+    },
+    "HighContrast": {
+        "roster_status": {
+            "online": ("#006400", "#00FF66"),
+            "busy": ("#B00000", "#FF6666"),
+            "away": ("#8A4B00", "#FFD700"),
+            "offline": ("#404040", "#D0D0D0"),
+        },
+        "status": {
+            "online": ("#CCFFCC", "#005500"),
+            "busy": ("#FFCCCC", "#770000"),
+            "away": ("#FFF2B2", "#704000"),
+        },
+        "bubble_in": ("#FFFFFF", "#000000"),
+        "bubble_out": ("#FFF3CD", "#003B2F"),
+        "bubble_fg": ("#111111", "#FFFFFF"),
+        "bubble_ts_fg": ("#333333", "#E5E5E5"),
+        "bubble_name_fg": ("#111111", "#FFFFFF"),
+        "bubble_log_bg": ("#FFFFFF", "#000000"),
+        "bubble_sep_bg": ("#D9D9D9", "#333333"),
+        "bubble_sep_fg": ("#111111", "#FFFFFF"),
+        "link": ("#0057B8", "#66CCFF"),
+        "bubble_link": ("#0057B8", "#66CCFF"),
+        "reply_quote_bg": ("#EEEEEE", "#202020"),
+        "reply_quote_bg_out": ("#FFE69C", "#005044"),
+        "reply_quote_bar": ("#0057B8", "#66CCFF"),
+        "reply_quote_name": ("#004080", "#99DDFF"),
+        "reply_quote_fg": ("#333333", "#FFFFFF"),
+    },
+    "DarkNeon": {
+        "roster_status": {
+            "online": ("#008F75", "#00FFB3"),
+            "busy": ("#B00040", "#FF6699"),
+            "away": ("#9A6500", "#FFD166"),
+            "offline": ("#505A66", "#B8C4D0"),
+        },
+        "status": {
+            "online": ("#D1FAE5", "#064E3B"),
+            "busy": ("#FCE7F3", "#831843"),
+            "away": ("#FEF3C7", "#78350F"),
+        },
+        "bubble_in": ("#F3F4F6", "#1F2937"),
+        "bubble_out": ("#CCFBF1", "#064E3B"),
+        "bubble_fg": ("#111827", "#F9FAFB"),
+        "bubble_ts_fg": ("#4B5563", "#99F6E4"),
+        "bubble_name_fg": ("#115E59", "#99F6E4"),
+        "bubble_log_bg": ("#E5E7EB", "#101820"),
+        "bubble_sep_bg": ("#CBD5E1", "#134E4A"),
+        "bubble_sep_fg": ("#334155", "#99F6E4"),
+        "link": ("#007A8A", "#5EEAD4"),
+        "bubble_link": ("#006B78", "#5EEAD4"),
+        "reply_quote_bg": ("#E5E7EB", "#263443"),
+        "reply_quote_bg_out": ("#99F6E4", "#065F46"),
+        "reply_quote_bar": ("#00A6A6", "#2DD4BF"),
+        "reply_quote_name": ("#007A78", "#5EEAD4"),
+        "reply_quote_fg": ("#4B5563", "#99F6E4"),
+    },
+}
+
+
+def normalize_color_theme(name: str) -> str:
+    return name if name in COLOR_THEMES else "CorporateBlue"
+
+
+def get_palette(name: str) -> dict[str, object]:
+    return PALETTES[normalize_color_theme(name)]
